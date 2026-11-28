@@ -1,0 +1,68 @@
+"use strict";
+(() => {
+ const by=id=>document.getElementById(id);
+ const lesson=[
+ ["Meet your pieces","Seven cones and seven spools begin on the board. Your goal is to take all seven of your pieces off the far end."],
+ ["Find the path","Follow houses 1–10 across the top row, 11–20 back across the middle, then 21–30 across the bottom."],
+ ["Cast the sticks","Use the Throw four casting sticks button. Count the marked sides; four blank sides count as five."],
+ ["Choose a move","Choose any legal move from the buttons, or select a highlighted destination. You can jump over pieces. The board shows your real options."],
+ ["Meet a rival","Landing on an unguarded rival exchanges your pieces. Adjacent friendly pieces protect one another, and the last three houses are safe."],
+ ["Another throw?","A successful move of one, four or five normally earns another throw. If every forward move is blocked, try a legal backward move; otherwise pass."],
+ ["The last houses","Each piece must stop on house 26 before moving farther. Water (27) ends the turn. On a later turn, return to vacant 15 or cast exactly four to leave."],
+ ["Leave the board","From house 28 cast three, from 29 cast two, and from 30 any throw. The first side to remove all seven pieces wins."],
+ ["Play at your own pace","Keep playing. Open the rules for details and use the legal-move hint if needed. Ancient Senet rules are incomplete; this is the current digital teaching reconstruction."]
+ ];
+ let step=0, active=false, pending=false, history=[], lastRevision=null;
+ const meta=document.querySelector('meta[name="camp-host-endpoint"]');
+ let endpoint=null;
+ try { if(meta?.content){const u=new URL(meta.content,location.href);if(u.protocol==="https:"||u.origin===location.origin)endpoint=u.href;} } catch {}
+ function snapshot(){return ExtraTables.campSnapshot();}
+ function renderLesson(){
+   by("lesson-step").textContent=(step+1)+" of "+lesson.length+" · "+lesson[step][0];
+   by("lesson-text").textContent=lesson[step][1];
+   by("lesson-back").disabled=step===0;
+   by("lesson-next").disabled=step===lesson.length-1;
+ }
+ function update(){
+   const s=snapshot();
+   by("senet-hosts").hidden=!s;
+   if(!s){active=false;history=[];by("host-transcript").replaceChildren();step=0;return;}
+   if(!active){active=true;renderLesson();}
+   if(lastRevision!==s.revision){lastRevision=s.revision;by("lesson-hint-text").textContent="";}
+   by("lesson-hint").disabled=!s.legal.length;
+ }
+ by("lesson-toggle").addEventListener("click",()=>{
+   const p=by("lesson-content");p.hidden=!p.hidden;by("lesson-toggle").setAttribute("aria-expanded",String(!p.hidden));by("lesson-toggle").textContent=p.hidden?"Show lesson":"Hide lesson";
+ });
+ for(const [id,delta] of [["lesson-back",-1],["lesson-next",1]])by(id).addEventListener("click",()=>{step=Math.max(0,Math.min(lesson.length-1,step+delta));renderLesson();});
+ by("lesson-hint").addEventListener("click",()=>{const h=ExtraTables.campHint();by("lesson-hint-text").textContent=h?"One available action: "+h.label+". You choose whether to use it.":"No move to highlight at present.";});
+ function addLine(speaker,text){
+   const p=document.createElement("p"), b=document.createElement("strong");
+   b.textContent=({visitor:"You",cat:"Cat",canary:"Canary"})[speaker]+": ";
+   p.append(b,document.createTextNode(text));by("host-transcript").append(p);
+   by("host-transcript").scrollTop=by("host-transcript").scrollHeight;
+ }
+ function setPending(value){pending=value;by("host-send").disabled=value||!endpoint;by("host-question").disabled=value||!endpoint;}
+ if(endpoint){by("host-service-status").textContent="Questions are sent to the configured character service. Please do not include personal information.";setPending(false);}
+ by("host-chat-form").addEventListener("submit",async event=>{
+   event.preventDefault();
+   const s=snapshot(), question=by("host-question").value.trim().slice(0,300);
+   if(!endpoint||pending||!s||!question)return;
+   setPending(true);by("host-question").value="";addLine("visitor",question);
+   try{
+     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,speaker:by("host-speaker").value,board:s,lesson:step,history:history.slice(-6)}),signal:AbortSignal.timeout(18000),credentials:"omit"});
+     if(!response.ok)throw Error("Service unavailable");
+     const data=await response.json();
+     if(!Array.isArray(data.turns)||data.turns.length<1||data.turns.length>2||data.turns.some(t=>!["cat","canary"].includes(t.speaker)||typeof t.text!=="string"||t.text.length>600))throw Error("Invalid reply");
+     if(snapshot()?.revision!==s.revision){by("host-service-status").textContent="The board changed before the reply arrived. Ask again for current advice.";return;}
+     history.push({speaker:"visitor",text:question});
+     for(const t of data.turns){addLine(t.speaker,t.text);history.push({speaker:t.speaker,text:t.text});}
+     history=history.slice(-6);
+     if(typeof data.hintActionId==="string"&&s.legal.some(a=>a.id===data.hintActionId)){
+       const h=ExtraTables.campHint(data.hintActionId);if(h)by("lesson-hint-text").textContent="Suggested action: "+h.label;
+     }
+     by("host-service-status").textContent="The hosts can discuss games and the faire.";
+   }catch{by("host-service-status").textContent="The hosts cannot answer right now. Your game and guided lesson remain available.";}finally{setPending(false);}
+ });
+ document.addEventListener("camp:state",update);update();
+})();
