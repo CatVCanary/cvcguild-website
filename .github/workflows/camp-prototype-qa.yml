@@ -24,6 +24,14 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/camp-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/game-house/ >/dev/null && break; sleep 1; done
           node tests/camp-browser.mjs
+      - run: |
+          mkdir -p camp-review/playable
+          cp -r game-house camp-review/playable/
+          cp crest.svg camp-review/playable/
+          cp -r photos camp-review/playable/
+          cp index.html photographs.html programs.html codex.html theatre.css camp-review/playable/
+          cp -r assets camp-review/playable/
+          printf 'Open game-house/index.html in a browser. For local server use python3 -m http.server 8000 in the playable folder. The generative service remains disconnected.\n' > camp-review/playable/README.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

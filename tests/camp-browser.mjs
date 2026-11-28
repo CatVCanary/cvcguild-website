@@ -8,8 +8,10 @@ try {
     const page=await browser.newPage({viewport:{width,height:width===393?852:1000}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:8000/game-house/',{waitUntil:'networkidle'});
-    assert.equal(await page.locator('.camp-floor .camp-table').count(),10);
-    assert.equal(await page.locator('.camp-floor .camp-table:visible').count(),10);
+    assert.equal(await page.locator('.camp-floor .camp-table').count(),3);
+    assert.equal(await page.locator('.camp-directory-list a').count(),10);
+    assert.equal(await page.locator('.camp-floor .camp-table:visible').count(),3);
+    assert.ok(await page.locator('.camp-scene-art').evaluate(img=>img.complete&&img.naturalWidth>0));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'arrival overflow');
     await page.screenshot({path:'camp-review/arrival-'+width+'.png',fullPage:true});
     await page.locator('.camp-table[href="#play-senet"]').click();
@@ -31,6 +33,7 @@ try {
     await page.locator('#extra-actions button').first().click();
     assert.notEqual((await page.evaluate(()=>ExtraTables.campSnapshot())).revision,before.revision);
     assert.ok(await page.locator('#host-question').isDisabled(),'unconfigured AI must not masquerade as live');
+    await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
     await page.screenshot({path:'camp-review/senet-'+width+'.png',fullPage:true});
     await page.locator('#extra-game .back-link').click();
     await page.locator('.camp-table[href="#play-ur"]').click();
