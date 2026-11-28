@@ -3,10 +3,13 @@ on:
   push:
     branches:
       - quill/illustrated-camp-prototype
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   prototype:
+    if: github.event_name == 'push' || github.head_ref == 'quill/illustrated-camp-prototype'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -19,6 +22,7 @@ jobs:
       - run: npx playwright install chromium --with-deps
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/camp-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/game-house/ >/dev/null && break; sleep 1; done
           node tests/camp-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
