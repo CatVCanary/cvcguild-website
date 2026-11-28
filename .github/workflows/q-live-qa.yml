@@ -20,10 +20,18 @@ jobs:
           python - <<'PY'
           from playwright.sync_api import sync_playwright
           from urllib.parse import urlparse
+          import urllib.request,time
           root='https://www.cvcguild.com/'
           pages=['','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html','game-house/']
           games=['play','play-senet','play-ur','play-hounds','play-ludus','play-pachisi','play-chaupar','play-yut','play-slahal','play-astragaloi']
           failures=[]
+          for attempt in range(24):
+              try:
+                  req=urllib.request.Request(root+'theatre.css?qa=64190def',headers={'Cache-Control':'no-cache'})
+                  if b'Keep decorative rotated cards' in urllib.request.urlopen(req,timeout=8).read(): break
+              except Exception: pass
+              time.sleep(5)
+          else: raise RuntimeError('Final production CSS not yet deployed')
           with sync_playwright() as p:
               browser=p.chromium.launch(headless=True)
               for width,height in [(390,844),(1440,900)]:
@@ -35,7 +43,7 @@ jobs:
                   for path in pages:
                       errors.clear()
                       try:
-                          response=page.goto(root+path+'?qa=afb59344',wait_until='domcontentloaded',timeout=20000)
+                          response=page.goto(root+path+'?qa=64190def',wait_until='domcontentloaded',timeout=20000)
                           page.locator('h1').first.wait_for(state='attached',timeout=8000)
                           page.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')")
                           page.wait_for_function("Array.from(document.images).every(i=>i.complete)",timeout=12000)
@@ -61,7 +69,7 @@ jobs:
                       for game in games:
                           errors.clear()
                           try:
-                              page.goto(root+'game-house/?qa=afb59344#'+game,wait_until='domcontentloaded')
+                              page.goto(root+'game-house/?qa=64190def#'+game,wait_until='domcontentloaded')
                               if game=='play':
                                   page.locator('#game').wait_for(state='visible')
                                   button=page.locator('#board button:not([disabled])').first
