@@ -2,7 +2,7 @@
 
 const TableContent = (() => {
   const getty = ["Getty Museum · Ancient games and reconstructions", "https://www.getty.edu/education/college/ancient_rome_at_home/pdf/all_games.pdf"];
-  const crossRules = ["Masters Traditional Games · Pachisi and Chaupar", "https://www.mastersofgames.com/rules/pachisi-rules.htm"];
+  const crossRules = ["The Met · Pachisi and Chaupar in historical art", "https://www.metmuseum.org/perspectives/disrobing-of-draupadi-nainsukh"];
 
   return {
     ur: {
@@ -21,7 +21,7 @@ const TableContent = (() => {
       quick: ["Throw the four sticks. Count marked faces, with four blank faces worth five. A move of one, four or five normally earns a fresh throw.", "Follow house numbers. Swap with an unguarded rival. Land on 26 before you go farther.", "Water stops the turn. From 28 cast three to leave; from 29 cast two; from 30 any throw works."],
       rules: ["Seven cones occupy odd houses 1–13, and seven spools occupy even houses 2–14. Cones start. Move across, back and across through thirty houses.", "Jump over pieces. Land on an unguarded rival to exchange places. Adjacent pieces of the same side guard one another, including around bends. Your own pieces and rivals in the final three houses cannot be displaced.", "If no forward move exists, move backward by the full throw if possible. If both directions are blocked, the throw is lost. One, four and five earn another throw after a successful move outside Water.", "Every piece must stop on 26 before it can move farther. Landing on 27 ends the turn. Next turn, either send the trapped piece to 15 if it is empty and end the turn, or throw exactly four to take it off. Failed casts pass the turn.", "Houses 28, 29 and 30 are exits only. On 28 throw three, on 29 throw two, and on 30 use any throw. Each removes one piece."],
       history: "Ancient Egyptian boards preserve thirty houses and a variety of equipment and marks. Senet later acquired associations with the journey into the afterlife. This table follows the Guild’s simplified Kendall-based teaching draft, via Damian Walker. The full ancient rules are unknown.",
-      sources: [["Guild · Senet simplified reading draft", "https://drive.google.com/file/d/1p-q6SAJgE99339aJ-B_DomUjyMQryN0k/view"], ["The Met · Board games from Egypt and the Near East", "https://www.metmuseum.org/art/collection/search/544775"], ["Cyningstan · Senet", "https://www.cyningstan.com/game/3/senet"]],
+      sources: [["Guild · Senet simplified reading draft", "https://drive.google.com/file/d/1p-q6SAJgE99339aJ-B_DomUjyMQryN0k/view"], ["The Met · Board games from Egypt and the Near East", "https://www.metmuseum.org/art/collection/search/544775"], ["Cyningstan · Senet", "https://www.cs.brandeis.edu/~storer/JimPuzzles/GAMES/Senet/SenetReferences/WalkersPage.pdf"]],
     },
     hounds: {
       title: "Hounds and Jackals", region: "Egypt and the Near East", subtitle: "Peg race · Two players",
@@ -57,7 +57,7 @@ const TableContent = (() => {
       quick: ["Yellow and Black play against Red and Green. Each seat has four pawns.", "Count the six cowries. A 6, 10 or 25 is a grace that lets you enter another pawn and throw again.", "Capture rivals on unmarked squares. Use an exact count to go home. From the last square, any throw works."],
       rules: ["The cross has four arms of eight rows by three columns, three castles per arm, and a central charkoni. Follow your central lane out, go anticlockwise around the outside, then return up your own central lane.", "From six cowries, mouths up score 0 → 25, 1 → 10, 2 → 2, 3 → 3, 4 → 4, 5 → 5, 6 → 6. The 6, 10 and 25 are graces. The first pawn can enter on any throw. Other pawns and captured pawns need a grace to enter.", "Use a throw on one pawn or choose to skip the move. Graces and captures earn another throw. An enemy on a castle blocks the landing. A landing elsewhere takes every enemy pawn there and sends it to the charkoni. Friendly pawns can share a space.", "On reaching your home arm again, you can choose another circuit instead of turning for home. Pawns on the inward part of their path have a slash on the board. An exact count returns a pawn to the charkoni. From the last square any throw can finish, since this cowrie table cannot cast a one.", "Both partners must finish. Completed seats sit out. Yellow starts in the screen edition, and each partnership can be operated by one or two people."],
       history: "Pachisi is a South Asian family of cloth-cross partnership games with many local variants. This table follows the six-cowrie Masters teaching version, with the documented last-square digital exception. The screen uses equal independent mouth and back outcomes for the shells.",
-      sources: [crossRules, ["Ancient Indian Boardgames · Pachisi documentation", "https://www.indiaboardgamesarchive.in/omekas/s/ancientindianboardgames/item/246"], ["PlayNook · Last-square exception", "https://playnook.io/blog/pachisi-rules-and-strategy"]],
+      sources: [crossRules, ["Ancient Indian Boardgames · Pachisi documentation", "https://ludii.games/data.php?gameId=125"], ["PlayNook · Last-square exception", "https://playnook.io/blog/pachisi-rules-and-strategy"]],
     },
     chaupar: {
       title: "Chaupar", region: "Indian subcontinent", subtitle: "Partnership race · Four seats",
@@ -66,7 +66,7 @@ const TableContent = (() => {
       quick: ["Each side starts at steps 6, 7, 23 and 24 of its route. Throw three long dice marked 1, 2, 5 and 6.", "Spend dice separately or in sums. Pawns of one color that meet at the same route position move together.", "Capture an enemy group with one at least as large. Exact counts finish. Black finishes before Yellow and Red before Green."],
       rules: ["Yellow and Black are partners against Red and Green. The pawns follow the same anticlockwise cross route as Pachisi. After capture, a pawn returns to the charkoni and can enter on a subsequent roll.", "Throw three four-sided long dice, with values 1, 2, 5 and 6. Apply them singly or add unused dice for one move. Play as many dice as legally possible. There are no grace throws or safe castle spaces.", "Pawns of the same seat that land on the same route position form a group and thereafter move as one. An attacking group must equal or exceed the size of the largest opposing group at its landing. The captured pieces return to reserve.", "Take an exact count to finish. Black’s pawns finish before Yellow’s, and Red’s before Green’s. Completed seats sit out. A team wins with eight pawns home."],
       history: "Cross-shaped boards and long dice are documented in South Asia, including the Indian Board Game Survey. Chaupar practices vary by place. This table uses the Masters grouping, casting and partner-finish rules.",
-      sources: [crossRules, ["Ancient Indian Boardgames · Chaupar board at Pataleshwar", "https://indiaboardgamesarchive.in/omekas/s/ancientindianboardgames/item/76"]],
+      sources: [crossRules, ["Ancient Indian Boardgames · Chaupar board at Pataleshwar", "https://ludii.games/details.php?keyword=Chaupar"]],
     },
     yut: {
       title: "Yut Nori", region: "Korea", subtitle: "Team race · Two sides",
