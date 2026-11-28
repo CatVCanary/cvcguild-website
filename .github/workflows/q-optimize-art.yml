@@ -1,0 +1,66 @@
+name: Optimize website artwork
+on:
+  push:
+    branches: [q-image-optimization-2026-11-28]
+    paths: ['.github/workflows/q-optimize-art.yml']
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Create web-sized derivatives, preserve originals
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          import base64, io, re
+          def optimize(src, dst, max_width, quality):
+              with Image.open(src) as im:
+                  im = ImageOps.exif_transpose(im)
+                  im = im.convert('RGBA' if 'A' in im.getbands() or 'transparency' in im.info else 'RGB')
+                  im.thumbnail((max_width, max_width), Image.Resampling.LANCZOS)
+                  im.save(dst, 'WEBP', quality=quality, method=6)
+          src=Path('assets/pavilion-working.png')
+          optimize(src, 'assets/pavilion-web.webp', 1600, 88)
+          optimize(src, 'assets/pavilion-mobile.webp', 800, 85)
+          assert Path('assets/pavilion-web.webp').stat().st_size < src.stat().st_size
+          home=Path('index.html')
+          s=home.read_text()
+          s=s.replace('src="assets/pavilion-working.png"', 'src="assets/pavilion-web.webp" srcset="assets/pavilion-mobile.webp 800w, assets/pavilion-web.webp 1600w" sizes="(max-width: 700px) 100vw, (max-width: 1450px) 100vw, 1450px"')
+          home.write_text(s)
+          for src in sorted(Path('photos').glob('*.jpg')):
+              dst=src.with_suffix('.webp')
+              optimize(src,dst,1200,82)
+              for p in Path('.').glob('*.html'):
+                  s=p.read_text()
+                  new=s.replace(src.as_posix(),dst.as_posix())
+                  if s!=new: p.write_text(new)
+          codex=Path('codex.html')
+          s=codex.read_text()
+          def externalize(m):
+              i=externalize.counter
+              externalize.counter+=1
+              dest=Path('assets') / f'codex-art-{i+1}.webp'
+              optimize(io.BytesIO(base64.b64decode(m.group(1))),dest,1400,86)
+              return f'src="{dest.as_posix()}"'
+          externalize.counter=0
+          s=re.sub(r'src="data:image/[^;]+;base64,([^"]+)"',externalize,s)
+          codex.write_text(s)
+          for p in [Path('assets/pavilion-web.webp'),Path('assets/pavilion-mobile.webp'),*Path('photos').glob('*.webp'),*Path('assets').glob('codex-art-*.webp')]:
+              print(p,p.stat().st_size)
+          PY
+      - name: Commit generated files on isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets photos '*.html'
+          git diff --cached --stat
+          git commit -m "Optimize artwork for web delivery without replacing originals"
+          git push
