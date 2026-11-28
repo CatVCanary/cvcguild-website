@@ -20,3 +20,7 @@
 @media (max-width: 650px) {
   .scene-nav .play-online { flex-basis: 100%; transform: none; }
 }
+
+/* Accessible touch targets for navigation and footer links. */
+.subnav a,.site-footer a,.subfoot a{display:inline-flex;align-items:center;min-height:44px;padding:4px 7px;vertical-align:middle;line-height:1.25}
+@media(max-width:700px){.pavilion-frame{height:56.375vw;object-fit:contain}.site-footer a,.subfoot a{margin:2px 4px}}
