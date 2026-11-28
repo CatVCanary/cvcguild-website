@@ -1,0 +1,84 @@
+name: Live website browser QA
+on:
+  push:
+    branches: [q-live-qa-2026-11-28]
+    paths: ['.github/workflows/q-live-qa.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install chromium
+      - name: Verify public website and interactive games
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from urllib.parse import urlparse
+          root='https://www.cvcguild.com/'
+          pages=['','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html','game-house/']
+          games=['play','play-senet','play-ur','play-hounds','play-ludus','play-pachisi','play-chaupar','play-yut','play-slahal','play-astragaloi']
+          failures=[]
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True)
+              for width,height in [(390,844),(1440,900)]:
+                  context=browser.new_context(viewport={'width':width,'height':height})
+                  page=context.new_page()
+                  errors=[]
+                  page.on('pageerror',lambda e: errors.append(str(e)))
+                  page.on('response',lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 and urlparse(r.url).hostname=='www.cvcguild.com' else None)
+                  for path in pages:
+                      errors.clear()
+                      try:
+                          response=page.goto(root+path+'?qa=afb59344',wait_until='domcontentloaded',timeout=20000)
+                          page.locator('h1').first.wait_for(state='attached',timeout=8000)
+                          page.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')")
+                          page.wait_for_function("Array.from(document.images).every(i=>i.complete)",timeout=12000)
+                          stats=page.evaluate("""() => ({
+                              width:document.documentElement.clientWidth,
+                              scroll:document.documentElement.scrollWidth,
+                              bad:Array.from(document.images).filter(i=>i.getClientRects().length&&i.naturalWidth===0).map(i=>i.getAttribute('src')),
+                              headings:Array.from(document.querySelectorAll('h1')).filter(x=>x.getClientRects().length).length
+                          })""")
+                          issue=[]
+                          if response.status!=200: issue.append('HTTP '+str(response.status))
+                          if stats['scroll']>width+2: issue.append('horizontal overflow '+str(stats['scroll']))
+                          if stats['bad']: issue.append('broken images '+str(stats['bad']))
+                          if stats['headings']<1: issue.append('no visible H1')
+                          if errors: issue.extend(errors)
+                          if path in ['', 'support.html'] and not page.locator('a[href="https://account.venmo.com/u/Cvcguild"]').count(): issue.append('incorrect donation destination')
+                          print('PAGE',width,path or '/',stats,'PASS' if not issue else issue,flush=True)
+                          if issue: failures.append((width,path,issue))
+                      except Exception as e:
+                          failures.append((width,path,str(e)))
+                          print('PAGE ERROR',width,path,str(e),flush=True)
+                  if width==390:
+                      for game in games:
+                          errors.clear()
+                          try:
+                              page.goto(root+'game-house/?qa=afb59344#'+game,wait_until='domcontentloaded')
+                              if game=='play':
+                                  page.locator('#game').wait_for(state='visible')
+                                  button=page.locator('#board button:not([disabled])').first
+                              else:
+                                  page.locator('#extra-game').wait_for(state='visible')
+                                  button=page.locator('#extra-actions button:not([disabled])').first
+                              button.wait_for(state='visible',timeout=7000)
+                              label=button.inner_text() or button.get_attribute('aria-label')
+                              button.click(timeout=5000)
+                              page.wait_for_timeout(250)
+                              if errors: failures.append((game,errors[:]))
+                              print('GAME',game,'clicked',label,'PASS' if not errors else errors,flush=True)
+                          except Exception as e:
+                              failures.append((game,str(e)))
+                              print('GAME ERROR',game,str(e),flush=True)
+                  context.close()
+              browser.close()
+          print('FAILURES',failures,flush=True)
+          assert not failures, 'Browser QA identified issues'
+          PY
