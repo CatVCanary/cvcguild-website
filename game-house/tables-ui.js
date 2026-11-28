@@ -17,6 +17,7 @@ const ExtraTables = (() => {
   const group = by("extra-dice-options");
   let key, mode, state, filter, highlighted, timer, visible, storageReady = true;
   let boardLayout, boardMoves = [];
+  let campRevision = 0;
   const lastModeKey = id => "cat-v-canary.mode." + id;
   const stateKey = (id, kind) => "cat-v-canary.table.v1." + id + "." + kind;
   const plain = id => by(id).textContent;
@@ -280,6 +281,9 @@ const ExtraTables = (() => {
     root.querySelectorAll("[data-extra-mode]").forEach(element => {
       element.setAttribute("aria-pressed", String(element.dataset.extraMode === mode));
     });
+    campRevision++;
+    root.dataset.campTable = key;
+    document.dispatchEvent(new CustomEvent('camp:state'));
     schedule();
   }
 
@@ -405,8 +409,45 @@ const ExtraTables = (() => {
     clearTimeout(timer);
     captureCue.clear();
     root.hidden = true;
+    delete root.dataset.campTable;
+    campRevision++;
+    document.dispatchEvent(new CustomEvent('camp:state'));
     for (const d of dialogs) if (d.open) d.close();
   }
 
-  return { open, close, hasSave };
+  // Read-only teaching view. IDs identify legal choices for the current revision only.
+  function campSnapshot() {
+    if (!visible || key !== "senet") return null;
+    const choices = isBot() ? [] : engine().options(state);
+    return {
+      game: key, revision: campRevision, mode, turn: state.turn, phase: state.phase,
+      winner: state.winner, bot: isBot(), pieces: state.pieces.map(row => row.slice()),
+      pending: state.pending.slice(), cast: state.last ? {...state.last, faces: state.last.faces.slice()} : null,
+      notice: String(state.notice || ""), legal: choices.map((a,i) => ({
+        id: campRevision + ":" + i, type: a.type, label: a.label,
+        from: a.from ?? null, to: a.to ?? null
+      }))
+    };
+  }
+  function campHint(actionId) {
+    const snap = campSnapshot();
+    if (!snap || !snap.legal.length) return null;
+    const choices = engine().options(state);
+    let index;
+    if (actionId !== undefined) {
+      index = snap.legal.findIndex(a => a.id === actionId);
+      if (index < 0) return null;
+    } else {
+      index = choices.reduce((best,a,i) => (a.weight ?? -10000) > (choices[best].weight ?? -10000) ? i : best,0);
+    }
+    const option = choices[index];
+    // Advice never executes a move. The player must activate an existing legal control.
+    highlighted = option.tile;
+    drawBoard(choices);
+    const b = [...controls.children].find(el => el.textContent === option.label);
+    if (b) b.focus({preventScroll:true});
+    return {label:option.label,type:option.type};
+  }
+
+  return { open, close, hasSave, campSnapshot, campHint };
 })();
