@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="googlebot" content="noindex,nofollow">
+  <link rel="icon" href="../crest.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#fdfdfd">
+  <meta name="description" content="A traveling game house from the Cat v. Canary Guild. Take a seat at ten historical games, from Senet to Yut Nori.">
+  <title>Game House · Design Preview · Cat v. Canary Guild</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="camp-prototype.css">
+  <script src="morris.js" defer></script>
+  <script src="art.js?v=2" defer></script>
+  <script src="race-games.js" defer></script>
+  <script src="track-games.js" defer></script>
+  <script src="hand-games.js" defer></script>
+  <script src="tables-content.js" defer></script>
+  <script src="tables-render.js" defer></script>
+  <script src="tables-ui.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
+  <script src="camp-hosts.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="#" aria-label="Cat v. Canary Guild · Game House">
+        <img class="guild-banner" src="assets/guild-banner-linen.png" width="2172" height="724" alt="Cat v. Canary">
+      </a>
+      <nav class="mast-nav" aria-label="Main">
+        <a href="#collection">Games</a>
+        <a href="../index.html">Guild home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="house">
+      <section class="camp-arrival" aria-labelledby="house-title">
+  <div class="camp-introduction"><p class="camp-eyebrow">Welcome to our traveling pavilion</p><h1 id="house-title">The Game House</h1><p>Choose a table and join us. No experience needed; every game is free.</p></div>
+  <div class="camp-interior illustrated-camp" id="camp-tables" aria-label="Three illustrated tables inside the Guild camp">
+    <img class="camp-scene-art" src="assets/camp-interior-draft.webp" width="1536" height="1024" alt="Illustrated Guild pavilion with cream canvas, red and gold curtains, ornate carpets, tapestry walls, wooden furniture and candlelit chandeliers.">
+    <div class="camp-floor scene-hotspots"><a class="camp-table scene-table scene-senet" href="#play-senet" data-entry="senet" aria-label="Sit at the Senet table, Ancient Egypt"><img class="scene-board" src="assets/plate-senet.webp" alt=""><span class="scene-sign"><svg class="table-lettering" viewBox="0 0 300 90" aria-hidden="true"><path d="M17 13Q32 6 52 10H248Q268 6 283 13L293 34 283 70Q268 80 248 76H52Q32 80 17 70L7 34Z" fill="#284f5a" stroke="#302b21" stroke-width="3"/><path d="M22 20Q38 14 53 17H247Q262 14 278 20L285 35 277 64Q263 72 247 69H53Q37 72 23 64L15 35Z" fill="none" stroke="#d6ad5c" stroke-width="2"/><g fill="#d6ad5c" stroke="#211d19" stroke-width=".7"><path d="M38 56V32Q23 30 25 20Q34 21 38 30Q43 19 51 20Q52 30 38 32M38 46Q29 38 23 44Q25 51 38 51M38 46Q47 38 53 44Q51 51 38 51"/><path d="M262 56V32Q247 30 249 20Q258 21 262 30Q267 19 275 20Q276 30 262 32M262 46Q253 38 247 44Q249 51 262 51M262 46Q271 38 277 44Q275 51 262 51"/></g><text x="150" y="42" class="painted-name" font-size="34" fill="#f5d995">Senet</text><text x="150" y="62" class="painted-region" font-size="15" fill="#efca82">Ancient Egypt</text></svg><span class="game-action" hidden>Play</span></span></a>
+<a class="camp-table scene-table scene-ur" href="#play-ur" data-entry="ur" aria-label="Sit at the Royal Game of Ur table, Mesopotamia"><img class="scene-board" src="assets/plate-ur.webp" alt=""><span class="scene-sign"><svg class="table-lettering" viewBox="0 0 300 90" aria-hidden="true"><path d="M15 21L30 7H270L285 21V68L270 81H30L15 68Z" fill="#243d60" stroke="#2b251c" stroke-width="3"/><path d="M22 24L34 14H266L278 24V65L266 74H34L22 65Z" fill="none" stroke="#e0b969" stroke-width="2"/><g fill="#e0bd73" stroke="#382c23" stroke-width=".8"><g transform="translate(36 44)"><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(0)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(45)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(90)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(135)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(180)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(225)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(270)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(315)"/><circle r="3.4" fill="#8a3f38"/></g><g transform="translate(264 44)"><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(0)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(45)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(90)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(135)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(180)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(225)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(270)"/><ellipse cy="-8" rx="3.3" ry="6.5" transform="rotate(315)"/><circle r="3.4" fill="#8a3f38"/></g></g><text x="150" y="34" class="painted-name" font-size="23" fill="#f9d88c">Royal Game</text><text x="150" y="57" class="painted-name" font-size="26" fill="#f9d88c">of Ur</text><text x="150" y="70" class="painted-region" font-size="12" fill="#ebc88a">Mesopotamia</text></svg><span class="game-action" hidden>Play</span></span></a>
+<a class="camp-table scene-table scene-morris" href="#play"  aria-label="Sit at the Nine Men’s Morris table, Medieval Europe"><img class="scene-board" src="assets/plate-morris.webp" alt=""><span class="scene-sign"><svg class="table-lettering" viewBox="0 0 300 90" aria-hidden="true"><path d="M5 22L28 28 21 6Q49 18 65 15Q150 -2 235 15Q251 18 279 6L272 28 295 22 283 47 295 69 268 64 277 82Q251 70 232 73Q150 90 68 73Q49 70 23 82L32 64 5 69 17 47Z" fill="#812e39" stroke="#39231e" stroke-width="3"/><path d="M33 28Q150 7 267 28L267 62Q150 82 33 62Z" fill="none" stroke="#d8ae61" stroke-width="1.6"/><g fill="none" stroke="#e6c57c" stroke-width="1.8"><path d="M38 36H56V54H38ZM42 40H52V50H42ZM47 36V40M47 50V54M38 45H42M52 45H56"/><path d="M244 36H262V54H244ZM248 40H258V50H248ZM253 36V40M253 50V54M244 45H248M258 45H262"/></g><text x="150" y="38" class="painted-name" font-size="24" fill="#f8db9c">Nine Men’s</text><text x="150" y="61" class="painted-name" font-size="27" fill="#f8db9c">Morris</text><text x="150" y="76" class="painted-region" font-size="12" fill="#eecb8b">Medieval Europe</text></svg><span class="game-action" hidden>Play</span></span></a></div>
+  </div>
+  <section class="camp-directory" id="collection" aria-labelledby="collection-title">
+    <h2 id="collection-title" tabindex="-1">More tables in camp</h2>
+    <p>Choose any of our ten historical games. Senet has the new guided-table prototype.</p>
+    <p id="play-notice" class="preview-note"><strong>JavaScript is required to play.</strong> Open the Game House in a browser with JavaScript enabled.</p>
+    <ul class="camp-directory-list"><li><a href="#play-senet" data-entry="senet"><strong>Senet</strong> <span>Ancient Egypt</span><small class="game-action">Play</small></a></li>
+<li><a href="#play-ur" data-entry="ur"><strong>Royal Game of Ur</strong> <span>Mesopotamia</span><small class="game-action">Play</small></a></li>
+<li><a href="#play" ><strong>Nine Men’s Morris</strong> <span>Medieval Europe</span><small id="feature-play" class="game-action">Play</small></a></li>
+<li><a href="#play-hounds" data-entry="hounds"><strong>Hounds & Jackals</strong> <span>Egypt & Near East</span><small class="game-action">Play</small></a></li>
+<li><a href="#play-ludus" data-entry="ludus"><strong>Duodecim Scripta</strong> <span>Roman world</span><small class="game-action">Play</small></a></li>
+<li><a href="#play-pachisi" data-entry="pachisi"><strong>Pachisi</strong> <span>India</span><small class="game-action">Play</small></a></li>
+<li><a href="#play-chaupar" data-entry="chaupar"><strong>Chaupar</strong> <span>India</span><small class="game-action">Play</small></a></li>
+<li><a href="#play-yut" data-entry="yut"><strong>Yut Nori</strong> <span>Korea</span><small class="game-action">Play</small></a></li>
+<li><a href="#play-slahal" data-entry="slahal"><strong>Slahal / Lahal</strong> <span>Pacific Northwest</span><small class="game-action">Play</small></a></li>
+<li><a href="#play-astragaloi" data-entry="astragaloi"><strong>Knucklebones</strong> <span>Ancient Mediterranean</span><small class="game-action">Play</small></a></li></ul>
+  </section>
+  <p class="camp-footnote">Free educational play; no money, wagers or prizes. <a href="../photographs.html">See our real camp</a>.</p>
+</section>
+      <section id="guild" class="guild" aria-labelledby="guild-title">
+        <div class="wrap guild-inner">
+          <img src="assets/cat-and-canary-aside.png" width="318" height="188" alt="">
+          <div>
+            <h2 id="guild-title">Meet the Guild</h2>
+            <p>Cat v. Canary Guild is the public educational program of Cat v. Canary Foundation, a Washington 501(c)(3) nonprofit (EIN 33-4166947) that teaches historical games through living history. At the faire or at home, pull up a chair and learn by playing. <a href="../programs.html#learning">Read our free educational activities and historical sources</a>.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="game" class="game-view wrap" aria-labelledby="game-title" hidden>
+      <a href="#camp-tables" class="text-link back-link"><span aria-hidden="true">◆</span> Back to camp</a>
+      <header class="game-heading">
+        <div>
+          <p class="eyebrow">Strategy · Two sides</p>
+          <h1 id="game-title" tabindex="-1">Nine Men’s Morris</h1>
+        </div>
+        <div class="mode-group" role="group" aria-label="Game mode">
+          <button type="button" data-mode="local">Two players</button>
+          <button type="button" data-mode="computer">Play Canary</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <div class="table">
+          <div class="turn-banner">
+            <i id="turn-token" class="token cat" aria-hidden="true"></i>
+            <div id="turn-live" role="status" aria-live="polite" aria-atomic="true">
+              <h2 id="turn-title">Cat’s turn</h2>
+              <p id="turn-instruction">Place a piece on an empty point.</p>
+            </div>
+          </div>
+          <div class="board-frame">
+            <div id="board" role="group" aria-label="Morris board with 24 points">
+              <canvas width="600" height="600" id="board-lines" aria-hidden="true"></canvas>
+              <div id="morris-captures" class="capture-layer" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p id="morris-capture-status" class="capture-announcement" role="status"></p>
+          <div class="board-tools">
+            <button class="text-link" type="button" data-guide="quick">How to play</button>
+            <button class="text-link" type="button" id="keyboard-moves" hidden>List legal moves</button>
+            <button class="text-link" type="button" id="restart">Restart game</button>
+          </div>
+        </div>
+
+        <aside class="game-aside" aria-label="Score and field guide">
+          <section class="scorecard">
+            <h2>At the table</h2>
+            <div id="scores"></div>
+            <p id="save-status">Progress is saved on this device.</p>
+          </section>
+          <section class="field-guide">
+            <div class="guide-image"><img src="assets/canary-portrait.png" width="186" height="262" alt=""></div>
+            <p class="eyebrow">Canary’s field guide</p>
+            <h2>A mill, if you please.</h2>
+            <p>Three of your pieces in a straight, connected line make a mill. You may then take one of your rival’s pieces.</p>
+            <button class="button button-outline" type="button" data-guide="rules">Rules, history &amp; sources</button>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section id="extra-game" class="game-view stack-game wrap" aria-labelledby="extra-title" hidden>
+      <a href="#camp-tables" class="text-link back-link"><span aria-hidden="true">◆</span> Back to camp</a>
+      <header class="game-heading">
+        <div>
+          <p class="eyebrow" id="extra-subtitle"></p>
+          <h1 id="extra-title" tabindex="-1"></h1>
+        </div>
+        <div class="mode-group extra-mode-group" role="group" aria-label="Game mode">
+          <button type="button" id="extra-local" data-extra-mode="local"></button>
+          <button type="button" id="extra-computer" data-extra-mode="computer"></button>
+        </div>
+      </header>
+      <div class="extra-layout">
+        <div class="extra-main">
+          <div class="senet-hosts" id="senet-hosts" hidden>
+            <div class="host-pair"><img src="assets/cat-and-canary.png" alt="Cat on the left and Canary on the right, together at their table" width="426" height="186"><div class="host-names"><span>Cat</span><span>Canary</span></div></div>
+            <section class="senet-lesson" aria-label="Guided lesson"><div class="lesson-head"><h2>Learn with the hosts</h2><button id="lesson-toggle" type="button" aria-expanded="true">Hide lesson</button></div><div id="lesson-content"><p id="lesson-step"></p><p id="lesson-text" aria-live="polite"></p><div class="lesson-actions"><button type="button" id="lesson-back">Previous</button><button type="button" id="lesson-next">Next</button><button type="button" id="lesson-hint">Highlight a legal move</button></div><p id="lesson-hint-text" role="status"></p></div></section>
+            <section class="host-conversation" aria-labelledby="host-conversation-title"><h2 id="host-conversation-title">Ask the hosts</h2><p id="host-service-status" role="status">Live AI conversation is not connected in this prototype. The board and guided lesson work independently.</p><form id="host-chat-form"><label for="host-speaker">Speak to</label><select id="host-speaker"><option value="both">Both hosts</option><option value="cat">Cat</option><option value="canary">Canary</option></select><label for="host-question">Your question</label><input id="host-question" maxlength="300" placeholder="Ask about this game or the faire…" autocomplete="off" disabled><button id="host-send" type="submit" disabled>Ask</button></form><div id="host-transcript" role="log" aria-live="polite"></div></section>
+          </div>
+          <section class="extra-console" aria-label="Turn and controls">
+            <div class="extra-turn-row" role="status" aria-live="polite" aria-atomic="true">
+              <i id="extra-turn-token" class="extra-disc" aria-hidden="true"></i>
+              <div>
+                <h2 id="extra-turn" tabindex="-1"></h2>
+                <p id="extra-instruction"></p>
+              </div>
+            </div>
+            <div id="extra-throw" class="extra-throw" aria-live="polite" hidden></div>
+            <p id="extra-choices-label" class="extra-choices-label" hidden></p>
+            <div id="extra-dice-options" class="extra-dice-options" role="group" aria-label="Choose dice" hidden></div>
+            <div id="extra-actions" class="extra-actions" role="group" aria-label="Available actions"></div>
+            <p id="extra-notice" class="extra-notice" aria-live="polite" hidden></p>
+          </section>
+          <div id="extra-board-frame" class="extra-board-frame">
+            <div class="extra-board-surface">
+              <canvas id="extra-canvas" aria-hidden="true"></canvas>
+              <div id="extra-captures" class="capture-layer" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p id="extra-capture-status" class="capture-announcement" role="status"></p>
+          <div id="extra-hand-tray" class="extra-hand-tray" hidden></div>
+          <div class="board-tools extra-tools">
+            <button class="text-link" type="button" id="extra-quick">How to play</button>
+            <button class="text-link" type="button" id="extra-rules">Rules &amp; history</button>
+            <button class="text-link" type="button" id="extra-restart">Restart</button>
+          </div>
+        </div>
+        <aside class="scorecard game-tally" aria-label="Scores">
+          <h2>At the table</h2>
+          <p id="extra-goal" class="extra-goal"></p>
+          <p id="extra-partners" class="extra-partners" hidden></p>
+          <div id="extra-score" class="extra-score"></div>
+          <p id="extra-save-note" class="extra-save-note"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" aria-label="Cat v. Canary Guild">
+    <span class="footer-ornament" aria-hidden="true">✦</span>
+    <span class="brand-type"><span class="brand-name">cat v<span class="brand-period">.</span> canary</span><small>guild</small></span>
+    <span class="footer-ornament" aria-hidden="true">✦</span>
+  </footer>
+
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="dialog-head">
+      <h2 id="info-title"></h2>
+      <button class="close" data-close type="button" aria-label="Close">×</button>
+    </div>
+    <div id="info-body"></div>
+  </dialog>
+
+  <dialog id="restart-dialog" aria-labelledby="restart-title">
+    <div class="dialog-head">
+      <h2 id="restart-title">Restart this game?</h2>
+      <button class="close" data-close type="button" aria-label="Close">×</button>
+    </div>
+    <p>The current game in this mode will be cleared. Cat will take the first turn.</p>
+    <div class="dialog-actions">
+      <button class="button button-outline" data-close type="button" autofocus>Keep playing</button>
+      <button class="button button-red" id="confirm-restart" type="button">Restart game</button>
+    </div>
+  </dialog>
+
+  <dialog id="extra-dialog" aria-labelledby="extra-guide-title">
+    <div class="dialog-head">
+      <h2 id="extra-guide-title"></h2>
+      <button class="close" id="extra-guide-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="extra-guide-body"></div>
+    <button class="button button-outline" type="button" id="extra-full-guide">Full rules, history &amp; sources</button>
+  </dialog>
+  <dialog id="extra-restart-dialog" aria-labelledby="extra-restart-heading">
+    <div class="dialog-head"><h2 id="extra-restart-heading">Restart this game?</h2></div>
+    <p>The current match in this game mode will be cleared.</p>
+    <div class="dialog-actions">
+      <button class="button button-outline" type="button" id="extra-keep-playing" autofocus>Keep playing</button>
+      <button class="button button-red" type="button" id="extra-confirm-restart">Restart game</button>
+    </div>
+  </dialog>
+</body>
+</html>
