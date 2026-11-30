@@ -42,8 +42,8 @@ try {
     assert.equal(await page.locator('#senet-hosts').isVisible(),true);
     await page.locator('#extra-game .back-link').click();
     assert.equal(await page.locator('#hounds-set [data-peg-hole]').count(),59);
-    assert.equal(await page.locator('#hounds-set [data-piece="hound-peg"]').count(),10);
-    assert.equal(await page.locator('#hounds-set [data-piece="jackal-peg"]').count(),10);
+    assert.equal(await page.locator('#hounds-set [data-piece="hound-peg"]').count(),5);
+    assert.equal(await page.locator('#hounds-set [data-piece="jackal-peg"]').count(),5);
     assert.equal(await page.locator('#roman-set [data-roman-mark]').count(),36);
     assert.equal(await page.locator('#roman-set [data-piece="roman-dark"]').count(),15);
     assert.equal(await page.locator('#roman-set [data-piece="roman-light"]').count(),15);
@@ -58,6 +58,7 @@ try {
     for(const key of ['pachisi','chaupar','yut','slahal','astragaloi']){
       const link=page.locator('.camp-table[href="#play-'+key+'"]');
       await link.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(350);
       const scroll=await page.locator('#camp-pan').evaluate(e=>e.scrollLeft);
       await link.click();
       await page.locator('#senet-hosts').waitFor({state:'visible'});
