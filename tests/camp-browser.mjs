@@ -8,9 +8,9 @@ try {
     const page=await browser.newPage({viewport:{width,height:width===393?852:1000}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:8000/game-house/',{waitUntil:'networkidle'});
-    assert.equal(await page.locator('.camp-floor .camp-table').count(),3);
+    assert.equal(await page.locator('.camp-floor .camp-table').count(),5);
     assert.equal(await page.locator('.camp-directory-list a').count(),10);
-    assert.equal(await page.locator('.camp-floor .camp-table:visible').count(),3);
+    assert.equal(await page.locator('.camp-floor .camp-table:visible').count(),5);
     assert.ok(await page.locator('.camp-scene-art').evaluate(img=>img.complete&&img.naturalWidth>0));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'arrival overflow');
     await page.screenshot({path:'camp-review/arrival-'+width+'.png',fullPage:true});
@@ -40,6 +40,20 @@ try {
     await page.locator('#extra-title').waitFor({state:'visible'});
     assert.match(await page.locator('#extra-title').textContent(),/Royal Game of Ur/);
     assert.equal(await page.locator('#senet-hosts').isVisible(),false);
+    await page.locator('#extra-game .back-link').click();
+    assert.equal(await page.locator('#hounds-set [data-peg-hole]').count(),59);
+    assert.equal(await page.locator('#hounds-set [data-piece="hound-peg"]').count(),5);
+    assert.equal(await page.locator('#hounds-set [data-piece="jackal-peg"]').count(),5);
+    assert.equal(await page.locator('#roman-set [data-roman-mark]').count(),36);
+    assert.equal(await page.locator('#roman-set [data-piece="roman-dark"]').count(),15);
+    assert.equal(await page.locator('#roman-set [data-piece="roman-light"]').count(),15);
+    for(const [key,title] of [['hounds',/Hounds and Jackals/],['ludus',/Duodecim/]]){
+      await page.locator('.camp-table[href="#play-'+key+'"]').click();
+      await page.locator('#extra-title').waitFor({state:'visible'});
+      assert.match(await page.locator('#extra-title').textContent(),title);
+      await page.locator('#extra-actions button').first().click();
+      await page.locator('#extra-game .back-link').click();
+    }
     assert.deepEqual(errors,[]);
     await page.close();
   }

@@ -90,3 +90,7 @@ body{background:#f3e7cb}
  .camp-directory{margin-top:14px}
  .camp-directory-list strong{font-size:16px}
 }
+
+/* The rear tables recede naturally in the same painted pavilion. */
+.scene-hounds{left:56.7%;top:47.2%;width:9.4%;height:7.2%;z-index:4}.scene-ludus{left:69.7%;top:47.1%;width:10%;height:7.5%;z-index:4}.rear-table .scene-sign{left:1%;right:1%;top:44%;transform:rotate(-1deg)}.scene-ludus .scene-sign{top:46%;transform:rotate(1deg)}.rear-table:focus-visible{outline-offset:1px}.rear-table .table-lettering{filter:drop-shadow(0 1px 1px #23180f88)}
+@media(max-width:600px){.rear-table{min-width:44px;min-height:44px}.rear-table .scene-sign{top:31%;left:0;right:0}.scene-ludus .scene-sign{top:33%}}
