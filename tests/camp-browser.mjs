@@ -33,6 +33,18 @@ try {
     await page.locator('#extra-actions button').first().click();
     assert.notEqual((await page.evaluate(()=>ExtraTables.campSnapshot())).revision,before.revision);
     assert.ok(await page.locator('#host-question').isDisabled(),'unconfigured AI must not masquerade as live');
+    const savedBefore=await page.evaluate(()=>ExtraTables.campSnapshot());
+    await page.locator('#practice-toggle').click();
+    assert.equal((await page.evaluate(()=>ExtraTables.campSnapshot())).practice,true);
+    await page.locator('#extra-actions button').first().click();
+    await page.locator('#practice-toggle').click();
+    const savedAfter=await page.evaluate(()=>ExtraTables.campSnapshot());
+    assert.equal(savedAfter.practice,false);
+    assert.deepEqual(savedAfter.pieces,savedBefore.pieces);
+    assert.deepEqual(savedAfter.pending,savedBefore.pending);
+    assert.equal(savedAfter.turn,savedBefore.turn);
+    assert.equal(savedAfter.phase,savedBefore.phase);
+    assert.match(await page.locator('#practice-status').textContent(),/saved match untouched/);
     await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
     await page.screenshot({path:'camp-review/senet-'+width+'.png',fullPage:true});
     await page.locator('#extra-game .back-link').click();
@@ -72,6 +84,12 @@ try {
     }
     await page.locator('.camp-table[href="#play"]').click();
     await page.locator('#morris-host-mount #senet-hosts').waitFor({state:'visible'});
+    const original=await page.evaluate(()=>CampMorris.snapshot());
+    await page.locator('#practice-toggle').click();
+    assert.equal((await page.evaluate(()=>CampMorris.snapshot())).practice,true);
+    await page.locator('.point.legal').first().click();
+    await page.locator('#practice-toggle').click();
+    assert.deepEqual((await page.evaluate(()=>CampMorris.snapshot())).pieces,original.pieces);
     await page.locator('#lesson-next').click();
     assert.match(await page.locator('#lesson-step').textContent(),/^2 of /);
     await page.locator('#game .back-link').click();

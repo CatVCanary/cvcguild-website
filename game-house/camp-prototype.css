@@ -138,3 +138,13 @@ body{background:#f3e7cb}
 #extra-game[data-camp-table=yut] .extra-board-frame{background:#36575a}
 @media(max-width:700px){.camp-pan-panel{flex-basis:660px;min-width:660px}.camp-pan-arrow{flex-basis:52px}.camp-pan-controls p{font-size:14px}.camp-pan-panel .scene-sign{font-size:16px}.camp-pan-instruction{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.camp-pan{scroll-behavior:auto}}
+
+/* Illustrated host tableaux — the actual Snipwreck art remains unaltered. */
+.host-pair img{display:block;width:100%;height:clamp(110px,20vw,190px);object-fit:contain;object-position:center bottom;aspect-ratio:auto}
+.lesson-at-table{border-top:1px solid #af8c5a;padding-top:8px;color:#633c2d;font-weight:600;line-height:1.45}
+.practice-actions{border-top:3px double #a27b48;margin-top:12px;padding-top:10px}
+.practice-actions button{font:inherit;color:#742e38;background:none;border:0;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:6px 10px;cursor:pointer}
+.practice-actions button:focus-visible{outline:2px dashed #742e38}
+.practice-actions p{margin:2px 0 0;font-size:15px;color:#5b4634}
+.practice-actions [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.host-pair img{transition:none}}
