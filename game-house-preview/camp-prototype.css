@@ -94,3 +94,47 @@ body{background:#f3e7cb}
 /* The rear tables recede naturally in the same painted pavilion. */
 .scene-hounds{left:56.7%;top:47.2%;width:9.4%;height:7.2%;z-index:4}.scene-ludus{left:69.7%;top:47.1%;width:10%;height:7.5%;z-index:4}.rear-table .scene-sign{left:1%;right:1%;top:44%;transform:rotate(-1deg)}.scene-ludus .scene-sign{top:46%;transform:rotate(1deg)}.rear-table:focus-visible{outline-offset:1px}.rear-table .table-lettering{filter:drop-shadow(0 1px 1px #23180f88)}
 @media(max-width:600px){.rear-table{min-width:44px;min-height:44px}.rear-table .scene-sign{top:31%;left:0;right:0}.scene-ludus .scene-sign{top:33%}}
+
+/* A true two-scene walk. The approved pavilion and all five original hotspots stay untouched. */
+.camp-walk{position:relative}
+.camp-pan-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}
+.camp-pan-controls p{flex:1;text-align:center;margin:0;color:#702f39;font:italic 17px/1.25 Georgia,serif}
+.camp-pan-arrow{flex:0 0 62px;min-height:44px;border:0;background:none;padding:0;cursor:pointer}
+.camp-pan-arrow svg{display:block;width:100%;height:auto}
+.camp-pan-arrow:disabled{opacity:.22;cursor:default}
+.camp-pan-arrow:focus-visible{outline:2px dashed #7b3039;outline-offset:2px}
+.camp-pan{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-color:#9b6d42 #e8d9bb;scrollbar-width:thin;scroll-behavior:smooth;touch-action:pan-x pan-y}
+.camp-pan-track{display:flex;width:100%;align-items:stretch}
+.camp-pan-panel{flex:0 0 100%;min-width:100%;margin:0;border:0;box-shadow:none}
+.camp-pan-panel+.camp-pan-panel{border-left:2px solid #5b3927}
+.camp-pan-instruction{text-align:center;color:#66432e;font:italic 15px Georgia,serif;margin:7px 0 0}
+.gher-pachisi{left:10%;top:55%;width:35%;height:31%}
+.gher-chaupar{left:61%;top:55%;width:35%;height:32%}
+.gher-yut{left:42%;top:41%;width:22%;height:15%}
+.gher-slahal{left:18.9%;top:41%;width:17%;height:15%}
+.gher-astragaloi{left:69%;top:41%;width:20%;height:15%}
+.gher-pachisi .scene-sign{top:39%;left:10%;right:10%;transform:rotate(-1deg)}
+.gher-chaupar .scene-sign{top:40%;left:8%;right:8%;transform:rotate(1deg)}
+.gher-yut .scene-sign,.gher-slahal .scene-sign,.gher-astragaloi .scene-sign{top:30%;left:0;right:0;transform:none}
+.gher-scene .scene-table:focus-visible{outline:3px dashed #f5d38b}
+.camp-pan-panel .scene-hotspots{z-index:2}
+#extra-game[data-camp-table] .extra-layout{display:block}
+#extra-game[data-camp-table] .extra-main{display:flex;flex-direction:column;gap:10px}
+#extra-game[data-camp-table] #extra-board-frame{order:-3}
+#extra-game[data-camp-table] #extra-hand-tray{order:-3}
+#extra-game[data-camp-table] .extra-console{order:-2}
+#extra-host-mount{order:0}
+#extra-game[data-camp-table] .extra-board-surface{max-width:800px;margin:auto}
+#extra-game[data-camp-table] .senet-hosts{border:0;border-top:3px double #8c673d;background:transparent}
+#extra-game[data-camp-table] .senet-lesson,#extra-game[data-camp-table] .host-conversation,#morris-host-mount .senet-lesson,#morris-host-mount .host-conversation{background:transparent}
+.lesson-speaker{font:bold italic 19px Georgia,serif;color:#7c303a;margin:4px 0}
+#morris-host-mount .senet-hosts{display:block;background:none;border:0;padding:0}
+#morris-host-mount .host-pair{max-width:100%}
+#extra-game[data-camp-table=ur] .extra-board-frame{background:#304c60}
+#extra-game[data-camp-table=hounds] .extra-board-frame{background:#38584e}
+#extra-game[data-camp-table=ludus] .extra-board-frame{background:#803d32}
+#extra-game[data-camp-table=pachisi] .extra-board-frame{background:#315759}
+#extra-game[data-camp-table=chaupar] .extra-board-frame{background:#7e303b}
+#extra-game[data-camp-table=yut] .extra-board-frame{background:#36575a}
+@media(max-width:700px){.camp-pan-panel{flex-basis:660px;min-width:660px}.camp-pan-arrow{flex-basis:52px}.camp-pan-controls p{font-size:14px}.camp-pan-panel .scene-sign{font-size:16px}.camp-pan-instruction{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.camp-pan{scroll-behavior:auto}}

@@ -201,7 +201,9 @@ function turnMessage() {
   return [title, flying ? "Choose a piece to jump." : "Choose a marked piece to move."];
 }
 
+let morrisRevision = 0;
 function render() {
+  morrisRevision++;
   const [title, instruction] = turnMessage();
   if ($("#turn-title").textContent !== title) $("#turn-title").textContent = title;
   if ($("#turn-instruction").textContent !== instruction) $("#turn-instruction").textContent = instruction;
@@ -241,6 +243,7 @@ function render() {
   $("#feature-play").textContent = Object.values(saved.matches).some(match => match.reserve.some(count => count < 9) && match.winner === null) ?
     "Resume" : "Play";
   scheduleComputer();
+  document.dispatchEvent(new CustomEvent('camp:morris'));
 }
 
 function showInfo(title, html) {
@@ -316,6 +319,7 @@ function route() {
     if (morris) $("#game-title").focus({ preventScroll: true });
   }
   previousView = view;
+  document.dispatchEvent(new CustomEvent("camp:route"));
 }
 
 document.addEventListener("click", event => {
@@ -353,6 +357,21 @@ $("#confirm-restart").addEventListener("click", () => {
 });
 for (const dialog of [info, restart]) dialog.addEventListener("close", scheduleComputer);
 window.addEventListener("hashchange", route);
+
+const CampMorris = {
+  snapshot() {
+    if(game.hidden)return null;
+    const allowed = computerTurn()?[]:legalPoints();
+    const labels=allowed.map(i=>({id:morrisRevision+":"+i,type:state.capture?"take":state.reserve[state.turn]?"place":selection===null?"select":"move",label:(state.capture?"Take at ":state.reserve[state.turn]?"Place at ":selection===null?"Select ":"Move to ")+pointLabel(i),from:null,to:i}));
+    return {game:"morris",revision:morrisRevision,mode,turn:state.turn,phase:state.winner!==null?"over":state.capture?"capture":state.reserve[state.turn]?"placement":"move",winner:state.winner,bot:computerTurn(),pieces:state.board.slice(),reserve:state.reserve.slice(),pending:[],cast:null,legal:labels};
+  },
+  hint(id) {
+    const s=this.snapshot();if(!s?.legal.length)return null;
+    const a=id===undefined?s.legal[0]:s.legal.find(x=>x.id===id);
+    if(!a)return null;points[a.to]?.focus({preventScroll:true});
+    return {label:a.label,type:a.type};
+  }
+};
 
 GameArt.drawBoard($("#board-lines"));
 save();
