@@ -1,0 +1,25 @@
+/* Interior folios share the approved Guild banner and a restrained paper-and-ink navigation.
+   Scoped to secondary pages: the measured homepage and Game House are untouched. */
+.secondary .guild-masthead{display:block;padding:0 16px 16px;background:linear-gradient(180deg,#f2e4c5,#fbf4e5 58%,#e7d1a3);border-bottom:3px double #987346;text-align:center}
+.secondary .guild-masthead .guild-banner-link{display:block;max-width:460px;width:100%;margin:0 auto;padding:6px 0;line-height:1}
+.secondary .guild-masthead .guild-banner-link img{display:block;width:100%;height:auto;border:0;box-shadow:none}
+.secondary .guild-masthead nav{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:8px;max-width:1160px;margin:auto}
+.secondary .guild-masthead nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border:1px solid #977442;background:linear-gradient(105deg,#e2c795,#f7e8c4 30%,#eddbb0 80%,#d0ad76);box-shadow:2px 3px 0 #795c3c33;color:#552b27;font:700 17px/1.15 'Cormorant Unicase',Georgia,serif;text-decoration:none}
+.secondary .guild-masthead nav a[aria-current="page"]{background:#7e2b3a;color:#fff6df;border-color:#642232;box-shadow:2px 3px 0 #795c3c33}
+.secondary .guild-masthead nav a:hover:not([aria-current="page"]){background:#fff3d2}
+.secondary .guild-masthead a:focus-visible,.secondary .guild-skip:focus-visible{outline:3px solid #862b3b;outline-offset:3px}
+.secondary .guild-skip{position:absolute;left:-10000px;top:4px;z-index:100;padding:10px 14px;background:#fff8e5;color:#642232}
+.secondary .guild-skip:focus{left:8px}
+.secondary .guild-note{border-block:1px solid #b79a68;padding:16px 0;margin:28px 0}
+.secondary .guild-note .guild-kicker{display:block;color:#7b2938;font:700 14px/1.35 'Cormorant Unicase',Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
+.secondary .guild-note h2{margin:12px 0 16px}
+.secondary .guild-note h3{color:#7b2938;font-size:1.35rem;margin:18px 0 8px}
+.secondary .guild-ornament{display:flex;align-items:center;justify-content:center;gap:9px;margin:26px 0;color:#7b2938}
+.secondary .guild-ornament::before,.secondary .guild-ornament::after{content:"";height:1px;max-width:140px;flex:1;background:#aa8a55}
+.secondary .guild-ornament span{width:7px;height:7px;background:#7b2938;transform:rotate(45deg)}
+.secondary .subfoot{line-height:1.6}
+.secondary .subpage .hero h1,.secondary .subpage .darksection h2,.secondary .subpage .darksection h3{color:#fff0c8}
+.secondary .subpage .hero .btn,.secondary .subpage .darksection .btn{color:#23171b}
+.secondary .subpage .hero .btn.secondary,.secondary .subpage .darksection .btn.secondary{color:#fffaf0}
+.secondary .subpage .btn.dark{color:#fff}
+@media(max-width:700px){.secondary .guild-masthead{padding:0 8px 12px}.secondary .guild-masthead .guild-banner-link{max-width:320px}.secondary .guild-masthead nav{gap:6px}.secondary .guild-masthead nav a{flex:1 1 27%;padding:7px 5px;font-size:16px;overflow-wrap:anywhere}.secondary .guild-masthead nav a:last-child{flex-basis:100%}}
