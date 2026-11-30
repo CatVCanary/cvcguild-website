@@ -162,3 +162,44 @@ body{background:#f3e7cb}
 .senet-lesson .lesson-actions{border-bottom:1px solid #ad8654;padding-bottom:5px}
 .host-conversation:has(#host-chat-form[hidden]){padding-block:8px}
 .host-conversation:has(#host-chat-form[hidden]) h2{font-size:1.1rem}
+
+/* The player sits at the actual table: playable overhead board and original flanking guests. */
+.hosted-table{--table-dye:#723d36;--table-gold:#b88d52;display:grid;grid-template-columns:minmax(70px,15%) minmax(0,1fr) minmax(70px,15%);grid-template-areas:"cat board canary" "whisper whisper whisper";gap:8px;align-items:end;position:relative;isolation:isolate;padding:clamp(7px,1.5vw,18px);background:linear-gradient(#30211755,#302117b8),url("assets/camp-interior-draft.webp") center 42%/cover;border:3px double var(--table-gold);box-shadow:inset 0 0 0 3px #42291e70}
+.hosted-table[data-table-theme=senet]{--table-dye:#315b60}
+.hosted-table[data-table-theme=ur]{--table-dye:#29496e}
+.hosted-table[data-table-theme=hounds]{--table-dye:#3e6054}
+.hosted-table[data-table-theme=ludus]{--table-dye:#8c4438}
+.hosted-table[data-table-theme=pachisi]{--table-dye:#315759}
+.hosted-table[data-table-theme=chaupar]{--table-dye:#7e303b}
+.hosted-table[data-table-theme=yut]{--table-dye:#36575a}
+.hosted-table[data-table-theme=slahal]{--table-dye:#65452f}
+.hosted-table[data-table-theme=astragaloi]{--table-dye:#4c3b3b}
+.hosted-table[data-table-theme=pachisi],.hosted-table[data-table-theme=chaupar],.hosted-table[data-table-theme=yut],.hosted-table[data-table-theme=slahal],.hosted-table[data-table-theme=astragaloi]{background-image:linear-gradient(#30211755,#302117b8),url("assets/camp-gher.webp")}
+.hosted-board{grid-area:board;min-width:0;background:var(--table-dye);padding:clamp(3px,.6vw,9px);border:3px double var(--table-gold)}
+.hosted-board #extra-board-frame,.hosted-board .board-frame,.hosted-board #extra-hand-tray{margin:0;background:var(--table-dye);border:0;padding:3px}
+.hosted-board #extra-capture-status:empty{display:none}
+.table-guest{margin:0;min-width:0;text-align:center;align-self:end}
+.guest-cat{grid-area:cat}.guest-canary{grid-area:canary}
+.table-guest img{display:block;width:100%;height:clamp(90px,14vw,175px);object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 3px 2px #1c120dbb)}
+.table-guest figcaption{font:700 clamp(16px,2vw,24px)/1.12 "IM Fell English",Georgia,serif;color:#ffe2a2;text-shadow:1px 2px 2px #251b14;padding:4px 0}
+.guest-role{display:block;font:italic 13px Georgia,serif;color:#f2d6a2;margin:3px 0}
+.table-whisper{grid-area:whisper;background:#32271ee8;color:#fff0ce;text-align:center;margin:0;padding:9px 12px;border-block:1px solid var(--table-gold);font:17px/1.35 Georgia,serif}
+#extra-game .hosted-table{order:-3}
+#game .table{display:flex;flex-direction:column;gap:8px}
+#game .hosted-table{order:-1}
+#game .game-layout{display:block}
+#game .game-aside{margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#game #morris-host-mount{grid-column:1/-1}
+#game #morris-host-mount .senet-hosts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#game #morris-host-mount .host-pair{max-width:450px}
+#game .board-frame #board{max-width:550px;width:100%}
+.lesson-progress{height:4px;background:#b48c5a44;margin:5px 0 12px;overflow:hidden}
+.lesson-progress span{display:block;height:100%;background:#92343e;width:0}
+@media(max-width:700px){
+ .hosted-table{grid-template-columns:1fr 1fr;grid-template-areas:"board board" "cat canary" "whisper whisper";padding:5px;gap:4px}
+ .table-guest img{height:76px}
+ .table-guest figcaption{font-size:17px;padding:2px 0}
+ .guest-role{font-size:12px}
+ .table-whisper{font-size:15px;padding:6px 8px}
+ #game .game-aside,#game #morris-host-mount .senet-hosts{grid-template-columns:minmax(0,1fr)}
+}

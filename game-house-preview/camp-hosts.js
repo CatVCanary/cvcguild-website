@@ -30,6 +30,23 @@
    finished:["hosts-handshake.png","Cat and Canary shaking hands"]
  };
  let currentPose="";
+ const lessonMemory=new Map();
+ const stageFor=s=>document.querySelector((s.game==="morris"?"#game":"#extra-game")+" .hosted-table");
+ function setStage(s){
+   const stage=stageFor(s);if(!stage)return;
+   stage.dataset.tableTheme=s.game;
+   stage.dataset.teacher=lead[s.game]||"cat";
+   for(const guest of stage.querySelectorAll("[data-guest]")){
+     const who=guest.dataset.guest;
+     guest.querySelector(".guest-role").textContent=who===stage.dataset.teacher?"Teaching":"At your service";
+     // The winner is a player/side, not necessarily either host. Do not assign a victory pose on a visitor's behalf.
+   }
+   const msg=atTable(s)||"";
+   const whisper=stage.querySelector(".table-whisper");
+   if(whisper.textContent!==msg)whisper.textContent=msg;
+ }
+ function saveLesson(){if(activeGame)lessonMemory.set(activeGame,step);}
+
  function showPose(name){
    if(name===currentPose)return;
    currentPose=name;art.src="assets/"+poses[name][0];art.alt=poses[name][1];
@@ -40,7 +57,7 @@
    if(s.winner!==null)return "The match is finished. Return to camp or begin another game when you are ready.";
    if(s.bot)return "Your opponent is taking a turn. Watch the board to see what changes.";
    if(s.game==="slahal")return ({hide:"Choose the locations privately. Keep the screen away from the guessing team.",handoff:"Pass the screen without revealing the bones.",guess:"Read the other team and choose the hands. Neither host knows the answer.",reveal:"Review the revealed bones and the tally before continuing."})[s.phase]||"Follow the instructions at the table.";
-   if(s.phase==="cast")return s.legal.find(a=>a.type==="cast")?.label+".";
+   if(s.phase==="cast")return s.legal.find(a=>a.type==="cast")?.label||"Cast to begin the turn.";
    if(s.phase==="placement")return "Choose an empty point to place a piece.";
    if(s.phase==="capture")return "You made a mill. Choose an opposing piece that the rules allow you to take.";
    if(s.legal.length===1&&s.legal[0].type==="pass")return "There is no legal move on this throw. Pass the turn.";
@@ -62,6 +79,8 @@
  function hint(id){return CampMorris.snapshot()?CampMorris.hint(id):ExtraTables.campHint(id);}
  function renderLesson(){
    by("lesson-step").textContent=(step+1)+" of "+lesson.length+" · "+lesson[step][0];
+   by("lesson-progress-fill").style.width=((step+1)/lesson.length*100)+"%";
+   saveLesson();
    const teacher=lead[activeGame]||"cat";
    by("lesson-speaker").textContent=teacher==="cat"?"Cat":"Canary";
    by("lesson-text").textContent=lesson[step][1];
@@ -75,7 +94,7 @@
    const destination=by(s.game==="morris"?"morris-host-mount":"extra-host-mount");
    if(mount.parentElement!==destination)destination.append(mount);
    mount.hidden=false;
-   if(activeGame!==s.game){activeGame=s.game;lesson=lessonsFor(s.game);step=0;history=[];by("host-transcript").replaceChildren();renderLesson();}
+   if(activeGame!==s.game){activeGame=s.game;lesson=lessonsFor(s.game);step=Math.min(lesson.length-1,lessonMemory.get(s.game)||0);history=[];by("host-transcript").replaceChildren();renderLesson();}
    if(lastRevision!==s.revision){lastRevision=s.revision;by("lesson-hint-text").textContent="";}
    by("lesson-hint").disabled=!s.legal.length||s.game==="slahal";
    by("lesson-hint").title=s.game==="slahal"?"The hosts cannot see hidden hands.":"Show a legal option without making the move.";
@@ -83,8 +102,9 @@
    by("practice-toggle").textContent=s.practice?"Return to saved game":"Try a practice game";
    by("practice-fresh").hidden=!s.practice;
    by("practice-status").textContent=s.practice?"Practice only — your saved match will be restored when you leave.":"Practice uses a separate board and leaves your saved match untouched.";
-   updatePose(s);
+   updatePose(s);setStage(s);
  }
+ by("lesson-reset").addEventListener("click",()=>{step=0;renderLesson();});
  by("practice-toggle").addEventListener("click",()=>{const s=snapshot();if(!s)return;if(s.practice)adapter().endPractice();else adapter().practice();});
  by("practice-fresh").addEventListener("click",()=>{if(snapshot()?.practice)adapter().practice();});
  by("lesson-toggle").addEventListener("click",()=>{
