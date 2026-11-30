@@ -51,3 +51,16 @@ test('rate-limit before inference',async()=>{
  const env=fake();env.CHAT_LIMIT.limit=async()=>({success:false});
  assert.equal((await worker.fetch(request(),env)).status,429);
 });
+
+test('Morris public board can be explained',async()=>{
+ const b={...board,game:"morris",phase:"placement",pieces:Array(24).fill(null),reserve:[9,9],legal:[{id:"1:4",type:"place",label:"Place at point 4",from:null,to:4}]};
+ const answer={turns:[{speaker:"canary",text:"Place one piece on any empty point."}],hintActionId:null};
+ const r=await worker.fetch(request({...question,board:b}),fake({decision:"allow"},answer,{allow:true}));
+ assert.deepEqual(await r.json(),answer);
+});
+test('Slahal never sends private hands or legal guesses to inference',async()=>{
+ const b={...board,game:"slahal",phase:"guess",sticks:[5,5],hidden:[1,1],pieces:undefined,legal:[{id:"1:0",type:"guess",label:"Both left",from:null,to:null}]};
+ const output=[{decision:"allow"},{turns:[{speaker:"cat",text:"No one can see the concealed bones."}],hintActionId:null},{allow:true}];
+ const env=fake();env.AI.run=async(_m,p)=>{const data=JSON.parse(p.messages[1].content);if(data.board){assert.equal(data.board.hidden,undefined);assert.equal(data.board.pieces,undefined);assert.deepEqual(data.board.legal,[]);}return{response:JSON.stringify(output.shift())};};
+ const r=await worker.fetch(request({...question,board:b}),env);assert.equal(r.status,200);
+});
