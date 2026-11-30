@@ -25,7 +25,7 @@ jobs:
           const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
           const base='http://127.0.0.1:8000/';
           const pages=['index.html','about.html','programs.html','hospitality.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html'];
-          const expected=['index.html','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','game-house/'];
+          const expected=['index.html','about.html','programs.html','hospitality.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','game-house/'];
           try {
             for(const width of [390,1440]){
               const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
