@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   check:
-    if: github.event.pull_request.head.ref == 'quill/guild-interior-content-polish' || github.event.pull_request.head.ref == 'quill/hospitality-and-staff' || github.event.pull_request.head.ref == 'quill/performer-hospitality'
+    if: github.event.pull_request.head.ref == 'quill/guild-interior-content-polish' || github.event.pull_request.head.ref == 'quill/hospitality-and-staff' || github.event.pull_request.head.ref == 'quill/performer-hospitality' || github.event.pull_request.head.ref == 'quill/accessibility-and-site-polish'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
           import assert from 'node:assert/strict';
           const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
           const base='http://127.0.0.1:8000/';
-          const pages=['index.html','about.html','programs.html','hospitality.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html'];
+          const pages=['index.html','about.html','programs.html','hospitality.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html','accessibility.html'];
           const expected=['index.html','about.html','programs.html','hospitality.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','game-house/'];
           try {
             for(const width of [390,1440]){
@@ -49,7 +49,7 @@ jobs:
                 assert.equal(stats.h1,1);
                 assert.ok(stats.width<=width+2,'Horizontal overflow');
                 if(path!=='index.html') assert.deepEqual(stats.nav,expected);
-                if(path!=='index.html') assert.deepEqual(stats.current,path==='privacy.html'?[]:[path]);
+                if(path!=='index.html') assert.deepEqual(stats.current,['privacy.html','accessibility.html'].includes(path)?[]:[path]);
                 if(path!=='index.html') assert.ok(stats.banner>0&&stats.skip);
                 else {assert.ok(await page.locator('a[href="hospitality.html"]').count());assert.ok(await page.locator('a[href="about.html#volunteer"]').count());}
                 assert.deepEqual(stats.images,[]);
@@ -58,10 +58,18 @@ jobs:
                 if(path==='about.html'){assert.equal(await page.locator('#volunteer .guild-amenities article').count(),6);assert.ok((await page.locator('#volunteer').innerText()).includes('Running hot water'));}
                 if(path==='programs.html'){assert.equal(await page.locator('#hospitality .guild-amenities article').count(),4);assert.ok((await page.locator('#hospitality').innerText()).includes('Solo vendors'));}
                 if(path==='hospitality.html'){assert.equal(await page.locator('.guild-amenities article').count(),6);const copy=await page.locator('main').innerText();assert.ok(copy.includes('reserved for badged event participants'));assert.ok(copy.includes('You need not entertain anyone'));assert.ok(copy.includes('spare button'));}
+                if(path==='accessibility.html'){assert.ok((await page.locator('main').innerText()).includes('History is for everyone.'));assert.ok(await page.locator('a[href="mailto:cvcguild@gmail.com?subject=Guild%20accessibility%20inquiry"]').count());}
+                if(path==='support.html'){assert.ok(await page.locator('#acknowledgments').count());assert.ok(await page.locator('#giving-options').count());}
                 if(path==='stories.html')assert.ok(await page.locator('#guild-stories').count());
                 if(['about.html','support.html','photographs.html','codex.html','hospitality.html'].includes(path))await page.screenshot({path:'/tmp/folio-'+width+'-'+path+'.png',fullPage:true});
                 page.off('pageerror',handler);
               }
+              await page.goto(base+'game-house/',{waitUntil:'networkidle'});
+              assert.ok(await page.locator('a[href="../codex.html"]').count());
+              assert.ok(await page.locator('.guild-banner').evaluate(i=>i.complete&&i.naturalWidth>0));
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Game House horizontal overflow');
+              await page.goto(base+'404.html');
+              assert.ok(await page.locator('a[href="/"]').count());
               await page.close();
             }
             for(const href of expected){const r=await fetch(base+href);assert.equal(r.status,200,href);}

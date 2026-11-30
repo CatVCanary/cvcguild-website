@@ -744,3 +744,6 @@ dialog a { color: var(--red); text-underline-offset: .14em; }
   .extra-tools { gap: .05rem .5rem; }
   .extra-tools .text-link { font-size: 1.125rem; }
 }
+
+/* Keep the shared game-house navigation readable without horizontal overflow. */
+@media(max-width:650px){.mast-inner{flex-direction:column;justify-content:center;gap:0;padding:6px 0}.mast-inner .brand{width:min(65vw,270px);max-width:100%}.mast-nav{max-width:100%;flex-wrap:wrap;justify-content:center;gap:0 .85rem}.mast-nav a{white-space:normal;text-align:center}}
