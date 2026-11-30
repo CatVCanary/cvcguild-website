@@ -26,7 +26,7 @@ jobs:
           try {
             for(const [width,height,dpr] of [[390,844,3],[1440,900,1]]){
               const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});
-              const errors=[];
+              const errors=[]; const imageRequests=[]; page.on('request',r=>{if(r.resourceType()==='image') imageRequests.push(r.url());});
               page.on('pageerror',e=>errors.push(e.message));
               await page.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
               await page.evaluate(()=>document.fonts.ready);
@@ -36,7 +36,8 @@ jobs:
                 h1:document.querySelector('h1')?.textContent,
                 donation:!!document.querySelector('a[href="https://account.venmo.com/u/Cvcguild"]')
               }));
-              console.log(width,JSON.stringify(stats),errors);
+              console.log(width,JSON.stringify(stats),errors,JSON.stringify(imageRequests));
+              if(width<700) assert.ok(!imageRequests.some(u=>u.includes('fast-pavilion-desktop')),'Mobile must not download desktop pavilion');
               assert.ok(stats.scroll<=width+2,'Horizontal overflow');
               assert.equal(stats.images.length,2);
               assert.ok(stats.images.every(i=>i.loaded),'Image failed to load');
