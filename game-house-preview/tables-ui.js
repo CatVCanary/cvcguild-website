@@ -18,6 +18,7 @@ const ExtraTables = (() => {
   let key, mode, state, filter, highlighted, timer, visible, storageReady = true;
   let boardLayout, boardMoves = [];
   let campRevision = 0;
+  let practiceBackup = null;
   const lastModeKey = id => "cat-v-canary.mode." + id;
   const stateKey = (id, kind) => "cat-v-canary.table.v1." + id + "." + kind;
   const plain = id => by(id).textContent;
@@ -39,6 +40,7 @@ const ExtraTables = (() => {
     return fresh;
   }
   function save() {
+    if (practiceBackup) return;
     try {
       localStorage.setItem(lastModeKey(key), mode);
       localStorage.setItem(stateKey(key, mode), JSON.stringify(state));
@@ -277,7 +279,7 @@ const ExtraTables = (() => {
     const shown = renderActions(choices, bot, focus);
     drawBoard(bot ? [] : shown);
     renderScores();
-    setText("extra-save-note", storageReady ? "Progress saves on this device." : "This browser cannot save progress.");
+    setText("extra-save-note", practiceBackup ? "Practice match — your saved game is untouched." : storageReady ? "Progress saves on this device." : "This browser cannot save progress.");
     root.querySelectorAll("[data-extra-mode]").forEach(element => {
       element.setAttribute("aria-pressed", String(element.dataset.extraMode === mode));
     });
@@ -371,6 +373,7 @@ const ExtraTables = (() => {
   dialogs.forEach(d => d.addEventListener("close", schedule));
   root.querySelectorAll("[data-extra-mode]").forEach(b => b.addEventListener("click", () => {
     if (b.dataset.extraMode === mode) return;
+    if (practiceBackup) endPractice(false);
     captureCue.clear();
     mode = b.dataset.extraMode;
     state = restore(key, mode);
@@ -383,6 +386,7 @@ const ExtraTables = (() => {
   function open(id, focus = true) {
     if (!engines[id]) return false;
     if (!visible || id !== key) {
+      if (practiceBackup) endPractice(false);
       clearTimeout(timer);
       captureCue.clear();
       key = id;
@@ -405,6 +409,7 @@ const ExtraTables = (() => {
   }
 
   function close() {
+    if (practiceBackup) endPractice(false);
     visible = false;
     clearTimeout(timer);
     captureCue.clear();
@@ -421,7 +426,7 @@ const ExtraTables = (() => {
     const choices = isBot() ? [] : engine().options(state);
     const view = {
       game: key, revision: campRevision, mode, turn: state.turn, phase: state.phase,
-      winner: state.winner, bot: isBot(),
+      winner: state.winner, bot: isBot(), practice: Boolean(practiceBackup),
       pending: (state.pending || []).slice(),
       cast: state.last ? { kind: state.last.kind, faces: state.last.faces.slice() } : null,
       legal: choices.slice(0,128).map((a,i) => ({
@@ -454,5 +459,19 @@ const ExtraTables = (() => {
     return {label:option.label,type:option.type};
   }
 
-  return { open, close, hasSave, campSnapshot, campHint };
+  function practice() {
+    if (!visible) return;
+    if (!practiceBackup) practiceBackup={state,mode,key};
+    clearTimeout(timer);captureCue.clear();
+    state=engine().start();highlighted=undefined;filter=undefined;
+    render();
+  }
+  function endPractice(redraw=true) {
+    if(!practiceBackup)return;
+    clearTimeout(timer);captureCue.clear();
+    ({state,mode,key}=practiceBackup);practiceBackup=null;
+    highlighted=undefined;filter=undefined;
+    if(redraw&&visible)render();
+  }
+  return { open, close, hasSave, campSnapshot, campHint, practice, endPractice };
 })();

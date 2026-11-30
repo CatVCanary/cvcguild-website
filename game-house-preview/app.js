@@ -74,7 +74,9 @@ function readSave() {
   return defaults;
 }
 
+let morrisPractice=null;
 function save() {
+  if(morrisPractice)return;
   saved.mode = mode;
   saved.matches[mode] = state;
   try {
@@ -237,7 +239,7 @@ function render() {
     row.append(token(side), nameLabel, tally);
     return row;
   }));
-  $("#save-status").textContent = storageWorks ? "Progress is saved on this device." : "Browser storage is unavailable. Progress lasts while this page stays open.";
+  $("#save-status").textContent = morrisPractice ? "Practice match — your saved game is untouched." : storageWorks ? "Progress is saved on this device." : "Browser storage is unavailable. Progress lasts while this page stays open.";
   all("[data-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
   moveList.hidden = !legal.length;
   $("#feature-play").textContent = Object.values(saved.matches).some(match => match.reserve.some(count => count < 9) && match.winner === null) ?
@@ -294,6 +296,7 @@ function route() {
   $(".skip").href = extra ? "#extra-title" : morris ? "#game-title" : "#main";
 
   if (!morris && previousView === "morris") {
+    if(morrisPractice)CampMorris.endPractice(false);
     morrisCue.clear();
     if (info.open) info.close();
     if (restart.open) restart.close();
@@ -331,6 +334,7 @@ document.addEventListener("click", event => {
     showInfo(guide.title, guide.html);
   }
   if (target.dataset.mode && target.dataset.mode !== mode) {
+    if(morrisPractice)CampMorris.endPractice(false);
     morrisCue.clear();
     mode = target.dataset.mode;
     state = saved.matches[mode];
@@ -359,11 +363,22 @@ for (const dialog of [info, restart]) dialog.addEventListener("close", scheduleC
 window.addEventListener("hashchange", route);
 
 const CampMorris = {
+  practice() {
+    if(game.hidden)return;
+    if(!morrisPractice)morrisPractice={state,mode};
+    clearTimeout(timer);morrisCue.clear();state=Morris.start();selection=null;activePoint=0;render();
+  },
+  endPractice(redraw=true) {
+    if(!morrisPractice)return;
+    clearTimeout(timer);morrisCue.clear();
+    ({state,mode}=morrisPractice);morrisPractice=null;selection=null;activePoint=0;
+    if(redraw&&!game.hidden)render();
+  },
   snapshot() {
     if(game.hidden)return null;
     const allowed = computerTurn()?[]:legalPoints();
     const labels=allowed.map(i=>({id:morrisRevision+":"+i,type:state.capture?"take":state.reserve[state.turn]?"place":selection===null?"select":"move",label:(state.capture?"Take at ":state.reserve[state.turn]?"Place at ":selection===null?"Select ":"Move to ")+pointLabel(i),from:null,to:i}));
-    return {game:"morris",revision:morrisRevision,mode,turn:state.turn,phase:state.winner!==null?"over":state.capture?"capture":state.reserve[state.turn]?"placement":"move",winner:state.winner,bot:computerTurn(),pieces:state.board.slice(),reserve:state.reserve.slice(),pending:[],cast:null,legal:labels};
+    return {game:"morris",revision:morrisRevision,mode,turn:state.turn,phase:state.winner!==null?"over":state.capture?"capture":state.reserve[state.turn]?"placement":"move",winner:state.winner,bot:computerTurn(),practice:Boolean(morrisPractice),pieces:state.board.slice(),reserve:state.reserve.slice(),pending:[],cast:null,legal:labels};
   },
   hint(id) {
     const s=this.snapshot();if(!s?.legal.length)return null;

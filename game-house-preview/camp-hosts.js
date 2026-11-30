@@ -22,6 +22,32 @@
  const lead={senet:"cat",ur:"canary",morris:"cat",hounds:"canary",ludus:"cat",pachisi:"canary",chaupar:"cat",yut:"canary",slahal:"cat",astragaloi:"canary"};
  let lesson=senetLesson, step=0, activeGame=null, pending=false, history=[], lastRevision=null;
  const mount=by("senet-hosts");
+ const art=by("host-scene-art");
+ const poses={
+   playing:["cat-and-canary.png","Cat and Canary studying the board together"],
+   reading:["hosts-reading.png","Cat and Canary reading historical books"],
+   conversation:["hosts-conversation.png","Cat and Canary in lively conversation"],
+   finished:["hosts-handshake.png","Cat and Canary shaking hands"]
+ };
+ let currentPose="";
+ function showPose(name){
+   if(name===currentPose)return;
+   currentPose=name;art.src="assets/"+poses[name][0];art.alt=poses[name][1];
+ }
+ for(const [file] of Object.values(poses)){const i=new Image();i.src="assets/"+file;}
+ function adapter(){return CampMorris.snapshot()?CampMorris:ExtraTables;}
+ function atTable(s){
+   if(s.winner!==null)return "The match is finished. Return to camp or begin another game when you are ready.";
+   if(s.bot)return "Your opponent is taking a turn. Watch the board to see what changes.";
+   if(s.game==="slahal")return ({hide:"Choose the locations privately. Keep the screen away from the guessing team.",handoff:"Pass the screen without revealing the bones.",guess:"Read the other team and choose the hands. Neither host knows the answer.",reveal:"Review the revealed bones and the tally before continuing."})[s.phase]||"Follow the instructions at the table.";
+   if(s.phase==="cast")return s.legal.find(a=>a.type==="cast")?.label+".";
+   if(s.phase==="placement")return "Choose an empty point to place a piece.";
+   if(s.phase==="capture")return "You made a mill. Choose an opposing piece that the rules allow you to take.";
+   if(s.legal.length===1&&s.legal[0].type==="pass")return "There is no legal move on this throw. Pass the turn.";
+   return "Choose a legal action below the board. The hint can show one without playing it for you.";
+ }
+ function updatePose(s){showPose(s.winner!==null?"finished":/history/i.test(lesson[step]?.[0]||"")?"reading":s.bot?"conversation":"playing");}
+
  function lessonsFor(game){
    if(game==="senet")return senetLesson;
    if(game==="morris")return morrisLesson;
@@ -41,6 +67,7 @@
    by("lesson-text").textContent=lesson[step][1];
    by("lesson-back").disabled=step===0;
    by("lesson-next").disabled=step===lesson.length-1;
+   const s=snapshot();if(s)updatePose(s);
  }
  function update(){
    const s=snapshot();
@@ -52,13 +79,21 @@
    if(lastRevision!==s.revision){lastRevision=s.revision;by("lesson-hint-text").textContent="";}
    by("lesson-hint").disabled=!s.legal.length||s.game==="slahal";
    by("lesson-hint").title=s.game==="slahal"?"The hosts cannot see hidden hands.":"Show a legal option without making the move.";
+   by("lesson-at-table").textContent=atTable(s)||"";
+   by("practice-toggle").textContent=s.practice?"Return to saved game":"Try a practice game";
+   by("practice-fresh").hidden=!s.practice;
+   by("practice-status").textContent=s.practice?"Practice only — your saved match will be restored when you leave.":"Practice uses a separate board and leaves your saved match untouched.";
+   updatePose(s);
  }
+ by("practice-toggle").addEventListener("click",()=>{const s=snapshot();if(!s)return;if(s.practice)adapter().endPractice();else adapter().practice();});
+ by("practice-fresh").addEventListener("click",()=>{if(snapshot()?.practice)adapter().practice();});
  by("lesson-toggle").addEventListener("click",()=>{
    const p=by("lesson-content");p.hidden=!p.hidden;by("lesson-toggle").setAttribute("aria-expanded",String(!p.hidden));by("lesson-toggle").textContent=p.hidden?"Show lesson":"Hide lesson";
  });
  for(const [id,delta] of [["lesson-back",-1],["lesson-next",1]])by(id).addEventListener("click",()=>{step=Math.max(0,Math.min(lesson.length-1,step+delta));renderLesson();});
  by("lesson-hint").addEventListener("click",()=>{const h=hint();by("lesson-hint-text").textContent=h?"One available action: "+h.label+". You choose whether to use it.":"No move to highlight at present.";});
  function addLine(speaker,text){
+   if(speaker!=="visitor")showPose("conversation");
    const p=document.createElement("p"), b=document.createElement("strong");
    b.textContent=({visitor:"You",cat:"Cat",canary:"Canary"})[speaker]+": ";
    p.append(b,document.createTextNode(text));by("host-transcript").append(p);
