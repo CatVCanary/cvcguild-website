@@ -1,0 +1,27 @@
+{
+  "name": "cvc-game-hosts",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": {
+    "binding": "AI"
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_LIMIT",
+      "namespace_id": "20261129",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "ENABLE_CHAT": "true",
+    "ALLOWED_ORIGINS": "https://www.cvcguild.com,https://cvcguild.com"
+  },
+  "observability": {
+    "enabled": false
+  }
+}
