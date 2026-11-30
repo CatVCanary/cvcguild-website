@@ -18,11 +18,18 @@ try {
     await page.locator('#senet-hosts').waitFor({state:'visible'});
     assert.equal(await page.locator('#extra-title').textContent(),'Senet');
     assert.equal(await page.locator('#extra-board-frame canvas').count(),1);
+    assert.equal(await page.locator('#extra-game .hosted-table .table-guest').count(),2);
+    assert.ok(await page.locator('#extra-game .table-guest img').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalWidth>0)));
+    assert.equal(await page.locator('#extra-game .hosted-table').getAttribute('data-table-theme'),'senet');
+    assert.equal(await page.locator('#extra-game .hosted-table').getAttribute('data-teacher'),'cat');
     const board=await page.locator('#extra-board-frame').boundingBox(), controls=await page.locator('.extra-console').boundingBox();
     assert.ok(board.y<controls.y,'board precedes controls');
     assert.ok(board.width<=width,'board fits viewport');
     await page.locator('#lesson-next').click();
     assert.match(await page.locator('#lesson-step').textContent(),/2 of 9/);
+    await page.locator('#lesson-reset').click();
+    assert.match(await page.locator('#lesson-step').textContent(),/1 of 9/);
+    await page.locator('#lesson-next').click();
     await page.locator('#extra-actions button').first().click();
     const before=await page.evaluate(()=>ExtraTables.campSnapshot());
     assert.equal(before.phase,'move');
@@ -54,6 +61,7 @@ try {
     await page.locator('#extra-title').waitFor({state:'visible'});
     assert.match(await page.locator('#extra-title').textContent(),/Royal Game of Ur/);
     assert.equal(await page.locator('#senet-hosts').isVisible(),true);
+    assert.equal(await page.locator('#extra-game .hosted-table').getAttribute('data-teacher'),'canary');
     await page.locator('#extra-game .back-link').click();
     assert.equal(await page.locator('#hounds-set [data-peg-hole]').count(),59);
     assert.equal(await page.locator('#hounds-set [data-piece="hound-peg"]').count(),5);
@@ -77,6 +85,8 @@ try {
       await link.click();
       await page.locator('#senet-hosts').waitFor({state:'visible'});
       assert.equal(await page.evaluate(()=>ExtraTables.campSnapshot().game),key);
+      assert.equal(await page.locator('#extra-game .hosted-table').getAttribute('data-table-theme'),key);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'table overflow');
       await page.locator('#lesson-next').click();
       assert.match(await page.locator('#lesson-step').textContent(),/^2 of /);
       await page.locator('#extra-actions button').first().click();
@@ -86,6 +96,8 @@ try {
     }
     await page.locator('.camp-table[href="#play"]').click();
     await page.locator('#morris-host-mount #senet-hosts').waitFor({state:'visible'});
+    assert.equal(await page.locator('#game .hosted-table .table-guest').count(),2);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Morris overflow');
     const original=await page.evaluate(()=>CampMorris.snapshot());
     await page.locator('#practice-toggle').click();
     assert.equal((await page.evaluate(()=>CampMorris.snapshot())).practice,true);
