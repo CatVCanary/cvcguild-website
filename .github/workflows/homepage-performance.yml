@@ -37,7 +37,7 @@ jobs:
           page=Path('index.html')
           s=page.read_text()
           old='src="assets/pavilion-web.webp" srcset="assets/pavilion-mobile.webp 800w, assets/pavilion-web.webp 1600w" sizes="(max-width: 700px) 100vw, (max-width: 1450px) 100vw, 1450px"'
-          new='src="assets/fast-pavilion-desktop-960.webp" srcset="assets/fast-pavilion-mobile-480.webp 480w, assets/fast-pavilion-mobile-800.webp 800w, assets/fast-pavilion-desktop-960.webp 960w, assets/fast-pavilion-desktop-1600.webp 1600w" sizes="(max-width: 1450px) 100vw, 1450px"'
+          new='src="assets/fast-pavilion-desktop-960.webp" srcset="assets/fast-pavilion-desktop-960.webp 960w, assets/fast-pavilion-desktop-1600.webp 1600w" sizes="(max-width: 1450px) 100vw, 1450px"'
           if old in s:
               s=s.replace(old,new)
           elif new not in s:
@@ -65,6 +65,10 @@ jobs:
               s=s.replace(old,new)
           elif new not in s:
               raise RuntimeError('Homepage stylesheet markup changed')
+          if '<picture class="pavilion-picture">' not in s:
+              s,n=re.subn(r'(<img class="pavilion-frame"[^>]+>)',r'<picture class="pavilion-picture"><source media="(max-width: 700px)" srcset="assets/fast-pavilion-mobile-480.webp 480w, assets/fast-pavilion-mobile-800.webp 800w" sizes="100vw">\1</picture>',s,count=1)
+              assert n==1
+              s=s.replace('</style>','.pavilion-picture{display:block}</style>',1)
           page.write_text(s)
           PY
       - name: Commit generated assets to review branch
