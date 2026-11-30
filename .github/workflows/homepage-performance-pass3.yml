@@ -1,0 +1,77 @@
+name: Homepage performance pass three
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.event.pull_request.head.ref == 'quill/homepage-performance-pass3' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow numpy scikit-image
+      - name: Prepare measured-quality mobile images
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import numpy as np
+          from skimage.metrics import structural_similarity, peak_signal_noise_ratio
+          import io
+          def flatten(im):
+              rgba=im.convert('RGBA')
+              bg=Image.new('RGBA',rgba.size,(246,233,201,255))
+              return np.array(Image.alpha_composite(bg,rgba).convert('RGB'))
+          with Image.open('assets/pavilion-mobile.webp') as original:
+              for width in (480,744,800):
+                  pic=original.copy()
+                  pic.thumbnail((width,10000),Image.Resampling.LANCZOS)
+                  source=flatten(pic)
+                  chosen=None
+                  for q in (48,54,60,65,70,75,80):
+                      buf=io.BytesIO()
+                      pic.save(buf,format='AVIF',quality=q,speed=4)
+                      buf.seek(0)
+                      with Image.open(buf) as decoded:
+                          pixels=flatten(decoded)
+                      ssim=structural_similarity(source,pixels,channel_axis=2,data_range=255)
+                      psnr=peak_signal_noise_ratio(source,pixels,data_range=255)
+                      print(width,q,len(buf.getvalue()),round(ssim,4),round(psnr,2),flush=True)
+                      if ssim>=.965 and psnr>=30:
+                          chosen=buf.getvalue()
+                          break
+                  if chosen is None:
+                      raise RuntimeError('No compression candidate met artwork quality floor')
+                  path=Path(f'assets/fast-pavilion-mobile-{width}-v2.avif')
+                  path.write_bytes(chosen)
+                  print('CHOSEN',path,len(chosen),flush=True)
+          p=Path('index.html')
+          s=p.read_text()
+          old='assets/fast-pavilion-mobile-480.avif 480w, assets/fast-pavilion-mobile-800.avif 800w'
+          new='assets/fast-pavilion-mobile-480-v2.avif 480w, assets/fast-pavilion-mobile-744-v2.avif 744w, assets/fast-pavilion-mobile-800-v2.avif 800w'
+          if old in s:
+              assert s.count(old)==2
+              s=s.replace(old,new)
+          else:
+              assert s.count(new)==2
+          s=s.replace('class="pavilion-frame" src=', 'class="pavilion-frame" width="800" height="451" src=',1) if 'class="pavilion-frame" width=' not in s else s
+          s=s.replace('loading="lazy" alt=', 'loading="lazy" decoding="async" fetchpriority="low" alt=')
+          s=s.replace('loading="lazy" decoding="async" alt=', 'loading="lazy" decoding="async" fetchpriority="low" alt=')
+          p.write_text(s)
+          PY
+      - name: Commit smaller mobile images and responsive source
+        run: |
+          git add index.html assets/fast-pavilion-mobile-*-v2.avif
+          git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Reduce mobile pavilion bytes with measured image quality"
+          git push origin HEAD:quill/homepage-performance-pass3
