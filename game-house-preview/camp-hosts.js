@@ -100,7 +100,7 @@
    by("host-transcript").scrollTop=by("host-transcript").scrollHeight;
  }
  function setPending(value){pending=value;by("host-send").disabled=value||!endpoint;by("host-question").disabled=value||!endpoint;}
- if(endpoint){by("host-service-status").textContent="Questions are sent to the configured character service. Please do not include personal information.";setPending(false);}
+ if(endpoint){by("host-chat-form").hidden=false;by("host-service-status").textContent="Questions are sent to the configured character service. Please do not include personal information.";setPending(false);}
  by("host-chat-form").addEventListener("submit",async event=>{
    event.preventDefault();
    const s=snapshot(), question=by("host-question").value.trim().slice(0,300);
