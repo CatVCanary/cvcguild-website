@@ -1,0 +1,72 @@
+name: Interior folio browser review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.pull_request.head.ref == 'quill/guild-interior-content-polish'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: npx playwright install chromium
+      - name: Validate interior pages, branding, navigation and content
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/interior-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          const base='http://127.0.0.1:8000/';
+          const pages=['about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html'];
+          const expected=['index.html','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','game-house/'];
+          try {
+            for(const width of [390,1440]){
+              const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+              for(const path of pages){
+                let errors=[];
+                const handler=e=>errors.push(e.message);
+                page.on('pageerror',handler);
+                const res=await page.goto(base+path,{waitUntil:'networkidle'});
+                assert.equal(res.status(),200);
+                await page.evaluate(()=>document.fonts.ready);
+                const stats=await page.evaluate(()=>({
+                  width:document.documentElement.scrollWidth,
+                  h1:document.querySelectorAll('h1').length,
+                  nav:[...document.querySelectorAll('.guild-masthead nav a')].map(a=>a.getAttribute('href')),
+                  current:[...document.querySelectorAll('.guild-masthead nav a[aria-current="page"]')].map(a=>a.getAttribute('href')),
+                  banner:document.querySelector('.guild-banner-link img')?.naturalWidth,
+                  skip:!!document.querySelector('.guild-skip[href="#main"]')&&!!document.getElementById('main'),
+                  images:[...document.images].filter(i=>i.getBoundingClientRect().top<innerHeight&&i.complete&&!i.naturalWidth).map(i=>i.src)
+                }));
+                console.log(width,path,JSON.stringify(stats),errors);
+                assert.equal(stats.h1,1);
+                assert.ok(stats.width<=width+2,'Horizontal overflow');
+                assert.deepEqual(stats.nav,expected);
+                assert.deepEqual(stats.current,path==='privacy.html'?[]:[path]);
+                assert.ok(stats.banner>0&&stats.skip);
+                assert.deepEqual(stats.images,[]);
+                assert.deepEqual(errors,[]);
+                if(path==='support.html')assert.ok(await page.locator('a[href="https://account.venmo.com/u/Cvcguild"]').count());
+                if(path==='about.html')assert.ok(await page.locator('#volunteer').count());
+                if(path==='programs.html')assert.ok(await page.locator('#hospitality').count());
+                if(path==='stories.html')assert.ok(await page.locator('#guild-stories').count());
+                if(['about.html','support.html','photographs.html','codex.html'].includes(path))await page.screenshot({path:'/tmp/folio-'+width+'-'+path+'.png',fullPage:true});
+                page.off('pageerror',handler);
+              }
+              await page.close();
+            }
+            for(const href of expected){const r=await fetch(base+href);assert.equal(r.status,200,href);}
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interior-folio-screenshots
+          path: /tmp/folio-*.png
