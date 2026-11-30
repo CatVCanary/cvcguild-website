@@ -1,0 +1,64 @@
+name: Optimized homepage browser QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.pull_request.head.ref == 'quill/homepage-performance-20261130'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright lighthouse
+      - run: npx playwright install chromium
+      - name: Verify images, content, links and mobile layout
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/home-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          try {
+            for(const [width,height,dpr] of [[390,844,3],[1440,900,1]]){
+              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
+              await page.evaluate(()=>document.fonts.ready);
+              const stats=await page.evaluate(()=>({
+                scroll:document.documentElement.scrollWidth,
+                images:[...document.querySelectorAll('.pavilion-frame,.approved-banner')].map(i=>({loaded:i.complete&&i.naturalWidth>0,src:i.currentSrc})),
+                h1:document.querySelector('h1')?.textContent,
+                donation:!!document.querySelector('a[href="https://account.venmo.com/u/Cvcguild"]')
+              }));
+              console.log(width,JSON.stringify(stats),errors);
+              assert.ok(stats.scroll<=width+2,'Horizontal overflow');
+              assert.equal(stats.images.length,2);
+              assert.ok(stats.images.every(i=>i.loaded),'Image failed to load');
+              assert.ok(stats.images[0].src.includes(width<700?'fast-pavilion-mobile':'fast-pavilion-desktop'));
+              assert.ok(stats.images[1].src.includes('fast-guild-banner'));
+              assert.ok(stats.h1&&stats.donation);
+              assert.equal(errors.length,0);
+              await page.screenshot({path:'/tmp/home-'+width+'.png',fullPage:true});
+              await page.close();
+            }
+          } finally {await browser.close();}
+          JS
+      - name: Lighthouse mobile local baseline
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/lh-server.log 2>&1 &
+          export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          npx lighthouse http://127.0.0.1:8000/ --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=/tmp/home-lighthouse.json --quiet
+          node -e "const r=require('/tmp/home-lighthouse.json'); console.log(JSON.stringify({scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])),LCP:r.audits['largest-contentful-paint'].displayValue,CLS:r.audits['cumulative-layout-shift'].displayValue,TBT:r.audits['total-blocking-time'].displayValue},null,2))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-performance-review
+          path: |
+            /tmp/home-*.png
+            /tmp/home-lighthouse.json
