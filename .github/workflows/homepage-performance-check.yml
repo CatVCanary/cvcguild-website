@@ -26,7 +26,7 @@ jobs:
           try {
             for(const [width,height,dpr] of [[390,844,3],[1440,900,1]]){
               const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});
-              const errors=[]; const imageRequests=[]; page.on('request',r=>{if(r.resourceType()==='image') imageRequests.push(r.url());});
+              const errors=[]; const imageRequests=[]; const fontRequests=[]; page.on('request',r=>{if(r.resourceType()==='image') imageRequests.push(r.url());if(r.resourceType()==='font'||r.url().includes('fonts.googleapis.com')) fontRequests.push(r.url());});
               page.on('pageerror',e=>errors.push(e.message));
               await page.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
               await page.evaluate(()=>document.fonts.ready);
@@ -45,6 +45,15 @@ jobs:
               assert.ok(stats.images[1].src.includes('fast-guild-banner'));
               assert.ok(stats.h1&&stats.donation);
               assert.equal(errors.length,0);
+              if(await page.locator('.home-photo-12').count()){
+                assert.ok(fontRequests.some(u=>u.includes('/assets/home-fonts/')),'Local fonts must load');
+                assert.ok(!fontRequests.some(u=>u.includes('fonts.googleapis.com')||u.includes('fonts.gstatic.com')),'Remote fonts must not load');
+                await page.locator('.home-photo-12 img').scrollIntoViewIfNeeded();
+                await page.waitForFunction(()=>[...document.querySelectorAll('.photo-strip img')].filter(i=>i.getBoundingClientRect().width>0).every(i=>i.complete&&i.naturalWidth>0&&i.currentSrc.includes('home-photo-')));
+                assert.equal(await page.locator('.photo-strip img:visible').count(),width<700?2:3);
+                console.log('Fonts and visible gallery images verified',width,fontRequests);
+                await page.evaluate(()=>scrollTo(0,0));
+              }
               await page.screenshot({path:'/tmp/home-'+width+'.png',fullPage:true});
               await page.close();
             }

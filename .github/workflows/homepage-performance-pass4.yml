@@ -1,0 +1,87 @@
+name: Homepage performance pass four
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.event.pull_request.head.ref == 'quill/homepage-performance-pass4' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - name: Self-host identical fonts and responsive photographs
+        run: |
+          python - <<'PY'
+          import re, hashlib
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          from PIL import Image
+          p=Path('index.html')
+          s=p.read_text()
+          root=Path('assets/home-fonts')
+          root.mkdir(exist_ok=True)
+          def fetch(url):
+              req=Request(url,headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'})
+              with urlopen(req,timeout=30) as r:
+                  return r.read()
+          url='https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Unicase:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap'
+          css=fetch(url).decode()
+          for fonturl in set(re.findall(r'url\((https://fonts\.gstatic\.com/[^)]+)\)',css)):
+              data=fetch(fonturl)
+              assert data[:4]==b'wOF2', 'Expected WOFF2'
+              name=hashlib.sha256(data).hexdigest()[:16]+'.woff2'
+              (root/name).write_bytes(data)
+              css=css.replace(fonturl,'assets/home-fonts/'+name)
+              print(name,len(data))
+          assert 'https://fonts.gstatic.com' not in css
+          assert all(name in css for name in ('IM Fell English','Cormorant Unicase','Atkinson Hyperlegible'))
+          for name in ('imfellenglish','cormorantunicase','atkinsonhyperlegible'):
+              license=fetch('https://raw.githubusercontent.com/google/fonts/main/ofl/'+name+'/OFL.txt')
+              assert b'SIL OPEN FONT LICENSE' in license
+              (root/(name+'-OFL.txt')).write_bytes(license)
+          if 'href="https://fonts.googleapis.com/css2?' in s:
+              s=re.sub(r'<link rel="preconnect" href="https://fonts\.(?:googleapis|gstatic)\.com"[^>]*>','',s)
+              s,n=re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]+"[^>]*><noscript><link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]+"[^>]*></noscript>',lambda m:'<style>'+css+'</style>',s,count=1)
+              assert n==1, 'Font markup changed'
+          else:
+              assert 'assets/home-fonts/' in s
+          for num in (12,13,19):
+              path=Path(f'photos/{num}.webp')
+              with Image.open(path) as original:
+                  widths=[]
+                  for width in (480,800):
+                      pic=original.copy()
+                      pic.thumbnail((width,10000),Image.Resampling.LANCZOS)
+                      width=pic.width
+                      dest=Path(f'assets/home-photo-{num}-{width}.avif')
+                      pic.save(dest,format='AVIF',quality=76,speed=5)
+                      widths.append(width)
+                      print(dest,pic.size,dest.stat().st_size,'original',path.stat().st_size)
+              source=', '.join(f'assets/home-photo-{num}-{w}.avif {w}w' for w in sorted(set(widths)))
+              pattern=rf'(<img src="photos/{num}\.webp"[^>]*>)'
+              marker=f'class="home-photo-{num}"'
+              if marker not in s:
+                  s,n=re.subn(pattern,lambda m:f'<picture {marker}><source type="image/avif" srcset="{source}" sizes="(max-width: 700px) 42vw, (max-width: 1100px) 27vw, 290px">'+m.group(1)+'</picture>',s,count=1)
+                  assert n==1
+          if '.photo-strip picture{display:contents}' not in s:
+              s=s.replace('</head>','<style>.photo-strip picture{display:contents}@media(max-width:700px){.photo-strip .home-photo-19{display:none}.photo-strip .home-photo-12 img,.photo-strip .home-photo-13 img{display:block}}</style></head>',1)
+          # Preserve original grid behavior: display:contents keeps the original images as grid items.
+          p.write_text(s)
+          PY
+      - name: Commit prepared assets
+        run: |
+          git add index.html assets/home-fonts assets/home-photo-*.avif
+          git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Self-host existing licensed fonts and optimize gallery delivery"
+          git push origin HEAD:quill/homepage-performance-pass4
