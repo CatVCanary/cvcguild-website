@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   check:
-    if: github.event.pull_request.head.ref == 'quill/guild-interior-content-polish' || github.event.pull_request.head.ref == 'quill/hospitality-and-staff'
+    if: github.event.pull_request.head.ref == 'quill/guild-interior-content-polish' || github.event.pull_request.head.ref == 'quill/hospitality-and-staff' || github.event.pull_request.head.ref == 'quill/performer-hospitality'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,8 @@ jobs:
           import assert from 'node:assert/strict';
           const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
           const base='http://127.0.0.1:8000/';
-          const pages=['index.html','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html'];
-          const expected=['index.html','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','game-house/'];
+          const pages=['index.html','about.html','programs.html','hospitality.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html'];
+          const expected=['index.html','about.html','programs.html','hospitality.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','game-house/'];
           try {
             for(const width of [390,1440]){
               const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
@@ -51,14 +51,15 @@ jobs:
                 if(path!=='index.html') assert.deepEqual(stats.nav,expected);
                 if(path!=='index.html') assert.deepEqual(stats.current,path==='privacy.html'?[]:[path]);
                 if(path!=='index.html') assert.ok(stats.banner>0&&stats.skip);
-                else {assert.ok(await page.locator('a[href="programs.html#hospitality"]').count());assert.ok(await page.locator('a[href="about.html#volunteer"]').count());}
+                else {assert.ok(await page.locator('a[href="hospitality.html"]').count());assert.ok(await page.locator('a[href="about.html#volunteer"]').count());}
                 assert.deepEqual(stats.images,[]);
                 assert.deepEqual(errors,[]);
                 if(path==='support.html')assert.ok(await page.locator('a[href="https://account.venmo.com/u/Cvcguild"]').count());
                 if(path==='about.html'){assert.equal(await page.locator('#volunteer .guild-amenities article').count(),6);assert.ok((await page.locator('#volunteer').innerText()).includes('Running hot water'));}
                 if(path==='programs.html'){assert.equal(await page.locator('#hospitality .guild-amenities article').count(),4);assert.ok((await page.locator('#hospitality').innerText()).includes('Solo vendors'));}
+                if(path==='hospitality.html'){assert.equal(await page.locator('.guild-amenities article').count(),6);const copy=await page.locator('main').innerText();assert.ok(copy.includes('reserved for badged event participants'));assert.ok(copy.includes('You need not entertain anyone'));assert.ok(copy.includes('spare button'));}
                 if(path==='stories.html')assert.ok(await page.locator('#guild-stories').count());
-                if(['about.html','support.html','photographs.html','codex.html'].includes(path))await page.screenshot({path:'/tmp/folio-'+width+'-'+path+'.png',fullPage:true});
+                if(['about.html','support.html','photographs.html','codex.html','hospitality.html'].includes(path))await page.screenshot({path:'/tmp/folio-'+width+'-'+path+'.png',fullPage:true});
                 page.off('pageerror',handler);
               }
               await page.close();
