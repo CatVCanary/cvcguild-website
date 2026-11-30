@@ -33,6 +33,8 @@ try {
     await page.locator('#extra-actions button').first().click();
     assert.notEqual((await page.evaluate(()=>ExtraTables.campSnapshot())).revision,before.revision);
     assert.ok(await page.locator('#host-question').isDisabled(),'unconfigured AI must not masquerade as live');
+    assert.equal(await page.locator('#host-chat-form').isVisible(),false);
+    assert.equal(await page.locator('footer .footer-guild-mark img').count(),1);
     const savedBefore=await page.evaluate(()=>ExtraTables.campSnapshot());
     await page.locator('#practice-toggle').click();
     assert.equal((await page.evaluate(()=>ExtraTables.campSnapshot())).practice,true);

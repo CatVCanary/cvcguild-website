@@ -9,7 +9,7 @@
   <meta name="description" content="A traveling game house from the Cat v. Canary Guild. Take a seat at ten historical games, from Senet to Yut Nori.">
   <title>The Traveling Game House · Cat v. Canary Guild</title>
   <link rel="stylesheet" href="styles.css?v=2">
-  <link rel="stylesheet" href="camp-prototype.css?v=practice1">
+  <link rel="stylesheet" href="camp-prototype.css?v=practice2">
   <script src="morris.js" defer></script>
   <script src="art.js?v=2" defer></script>
   <script src="race-games.js" defer></script>
@@ -19,7 +19,7 @@
   <script src="tables-render.js" defer></script>
   <script src="tables-ui.js?v=practice1" defer></script>
   <script src="app.js?v=practice1" defer></script>
-  <script src="camp-hosts.js?v=practice1" defer></script>
+  <script src="camp-hosts.js?v=practice2" defer></script>
   <script src="camp-pan.js" defer></script>
 </head>
 <body>
@@ -146,7 +146,7 @@
           <div id="extra-host-mount"><div class="senet-hosts" id="senet-hosts" hidden>
             <div class="host-pair"><img id="host-scene-art" src="assets/cat-and-canary.png" alt="Cat on the left and Canary on the right, together at their table" width="426" height="186"><div class="host-names"><span>Cat</span><span>Canary</span></div></div>
             <section class="senet-lesson" aria-label="Guided lesson"><div class="lesson-head"><h2>Learn with the hosts</h2><button id="lesson-toggle" type="button" aria-expanded="true">Hide lesson</button></div><div id="lesson-content"><p id="lesson-step"></p><p id="lesson-speaker" class="lesson-speaker"></p><p id="lesson-text" aria-live="polite"></p><p id="lesson-at-table" class="lesson-at-table" role="status"></p><div class="lesson-actions"><button type="button" id="lesson-back">Previous</button><button type="button" id="lesson-next">Next</button><button type="button" id="lesson-hint">Highlight a legal move</button></div><p id="lesson-hint-text" role="status"></p><div class="practice-actions"><button id="practice-toggle" type="button">Try a practice game</button><button id="practice-fresh" type="button" hidden>Start practice again</button><p id="practice-status" role="status">Practice uses a separate board and leaves your saved match untouched.</p></div></div></section>
-            <section class="host-conversation" aria-labelledby="host-conversation-title"><h2 id="host-conversation-title">Ask the hosts</h2><p id="host-service-status" role="status">The guided lesson is available now. Live AI conversation is not connected yet.</p><form id="host-chat-form"><label for="host-speaker">Speak to</label><select id="host-speaker"><option value="both">Both hosts</option><option value="cat">Cat</option><option value="canary">Canary</option></select><label for="host-question">Your question</label><input id="host-question" maxlength="300" placeholder="Ask about this game or the faire…" autocomplete="off" disabled><button id="host-send" type="submit" disabled>Ask</button></form><div id="host-transcript" role="log" aria-live="polite"></div></section>
+            <section class="host-conversation" aria-labelledby="host-conversation-title"><h2 id="host-conversation-title">Ask the hosts</h2><p id="host-service-status" role="status">The guided lesson is available now. Live AI conversation is not connected yet.</p><form id="host-chat-form" hidden><label for="host-speaker">Speak to</label><select id="host-speaker"><option value="both">Both hosts</option><option value="cat">Cat</option><option value="canary">Canary</option></select><label for="host-question">Your question</label><input id="host-question" maxlength="300" placeholder="Ask about this game or the faire…" autocomplete="off" disabled><button id="host-send" type="submit" disabled>Ask</button></form><div id="host-transcript" role="log" aria-live="polite"></div></section>
           </div></div>
           <section class="extra-console" aria-label="Turn and controls">
             <div class="extra-turn-row" role="status" aria-live="polite" aria-atomic="true">
@@ -189,7 +189,7 @@
 
   <footer class="footer" aria-label="Cat v. Canary Guild">
     <span class="footer-ornament" aria-hidden="true">✦</span>
-    <span class="brand-type"><span class="brand-name">cat v<span class="brand-period">.</span> canary</span><small>guild</small></span>
+    <a href="../index.html" class="footer-guild-mark"><img src="assets/guild-banner-linen.png" width="2172" height="724" alt="Cat v. Canary Guild"></a>
     <span class="footer-ornament" aria-hidden="true">✦</span>
   </footer>
 

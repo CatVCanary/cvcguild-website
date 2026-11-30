@@ -148,3 +148,17 @@ body{background:#f3e7cb}
 .practice-actions p{margin:2px 0 0;font-size:15px;color:#5b4634}
 .practice-actions [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.host-pair img{transition:none}}
+
+/* Finishing the table teaching folio: no disabled chat controls or duplicate wordmark. */
+.skip:not(:focus){width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{width:auto;height:auto;clip-path:none;top:1rem;left:1rem}
+#host-chat-form[hidden]{display:none!important}
+.footer-guild-mark{display:block;width:190px;max-width:65%;line-height:0}
+.footer-guild-mark img{width:100%;height:auto;display:block}
+.senet-lesson .lesson-head button,.senet-lesson .lesson-actions button{background:none;border:0;box-shadow:none;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:#742d39;font-weight:700}
+.senet-lesson .lesson-head button:hover,.senet-lesson .lesson-actions button:hover{text-decoration-thickness:2px}
+.senet-lesson .lesson-head button:focus-visible,.senet-lesson .lesson-actions button:focus-visible{outline:2px dashed #742d39;outline-offset:2px}
+.senet-lesson .lesson-actions button:disabled{opacity:.38}
+.senet-lesson .lesson-actions{border-bottom:1px solid #ad8654;padding-bottom:5px}
+.host-conversation:has(#host-chat-form[hidden]){padding-block:8px}
+.host-conversation:has(#host-chat-form[hidden]) h2{font-size:1.1rem}
