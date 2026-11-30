@@ -417,22 +417,27 @@ const ExtraTables = (() => {
 
   // Read-only teaching view. IDs identify legal choices for the current revision only.
   function campSnapshot() {
-    if (!visible || key !== "senet") return null;
+    if (!visible) return null;
     const choices = isBot() ? [] : engine().options(state);
-    return {
+    const view = {
       game: key, revision: campRevision, mode, turn: state.turn, phase: state.phase,
-      winner: state.winner, bot: isBot(), pieces: state.pieces.map(row => row.slice()),
-      pending: state.pending.slice(), cast: state.last ? {...state.last, faces: state.last.faces.slice()} : null,
-      notice: String(state.notice || ""), legal: choices.map((a,i) => ({
+      winner: state.winner, bot: isBot(),
+      pending: (state.pending || []).slice(),
+      cast: state.last ? { kind: state.last.kind, faces: state.last.faces.slice() } : null,
+      legal: choices.slice(0,128).map((a,i) => ({
         id: campRevision + ":" + i, type: a.type, label: a.label,
-        from: a.from ?? null, to: a.to ?? null
+        from: Number.isInteger(a.from) ? a.from : null, to: Number.isInteger(a.to) ? a.to : null
       }))
     };
+    // Do not expose hidden Slahal hands, even when the player is the hider.
+    if (key === "slahal") { view.sticks = state.sticks.slice(); view.holder = state.holder; }
+    else view.pieces = structuredClone(state.pieces);
+    return view;
   }
   function campHint(actionId) {
     const snap = campSnapshot();
-    if (!snap || !snap.legal.length) return null;
-    const choices = engine().options(state);
+    if (!snap || !snap.legal.length || key === "slahal") return null;
+    const choices = engine().options(state).slice(0,128);
     let index;
     if (actionId !== undefined) {
       index = snap.legal.findIndex(a => a.id === actionId);
@@ -441,9 +446,9 @@ const ExtraTables = (() => {
       index = choices.reduce((best,a,i) => (a.weight ?? -10000) > (choices[best].weight ?? -10000) ? i : best,0);
     }
     const option = choices[index];
-    // Advice never executes a move. The player must activate an existing legal control.
     highlighted = option.tile;
-    drawBoard(choices);
+    if (option.group && option.group !== filter) {filter=option.group; renderActions(choices,false);}
+    drawBoard(choices.filter(a=>!a.group||a.group===filter));
     const b = [...controls.children].find(el => el.textContent === option.label);
     if (b) b.focus({preventScroll:true});
     return {label:option.label,type:option.type};

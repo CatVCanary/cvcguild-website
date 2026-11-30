@@ -1,7 +1,7 @@
 "use strict";
 (() => {
  const by=id=>document.getElementById(id);
- const lesson=[
+ const senetLesson=[
  ["Meet your pieces","Seven cones and seven spools begin on the board. Your goal is to take all seven of your pieces off the far end."],
  ["Find the path","Follow houses 1–10 across the top row, 11–20 back across the middle, then 21–30 across the bottom."],
  ["Cast the sticks","Use the Throw four casting sticks button. Count the marked sides; four blank sides count as five."],
@@ -12,30 +12,52 @@
  ["Leave the board","From house 28 cast three, from 29 cast two, and from 30 any throw. The first side to remove all seven pieces wins."],
  ["Play at your own pace","Keep playing. Open the rules for details and use the legal-move hint if needed. Ancient Senet rules are incomplete; this is the current digital teaching reconstruction."]
  ];
- let step=0, active=false, pending=false, history=[], lastRevision=null;
+ const morrisLesson=[
+ ["Meet the board","The three squares have 24 connected points. Each player begins with nine pieces."],
+ ["Place your pieces","Take turns placing one piece on any empty point."],
+ ["Make a mill","Three of your pieces on one straight connected line make a mill. Remove one rival piece, preferably outside a mill."],
+ ["Move along the lines","After both reserves are empty, move one piece to an adjacent empty point. With exactly three pieces, you may jump to any empty point."],
+ ["Win the game","Leave your rival with fewer than three pieces or no legal move after placement. The digital table also tracks draws."]
+ ];
+ const lead={senet:"cat",ur:"canary",morris:"cat",hounds:"canary",ludus:"cat",pachisi:"canary",chaupar:"cat",yut:"canary",slahal:"cat",astragaloi:"canary"};
+ let lesson=senetLesson, step=0, activeGame=null, pending=false, history=[], lastRevision=null;
+ const mount=by("senet-hosts");
+ function lessonsFor(game){
+   if(game==="senet")return senetLesson;
+   if(game==="morris")return morrisLesson;
+   const e=TableContent[game];
+   if(!e)return [];
+   return [["Your objective",e.goal],...e.quick.map((t,i)=>["First moves · "+(i+1),t]),...e.rules.map((t,i)=>["Details at the table · "+(i+1),t]),["A little history",e.history]];
+ }
  const meta=document.querySelector('meta[name="camp-host-endpoint"]');
  let endpoint=null;
  try { if(meta?.content){const u=new URL(meta.content,location.href);if(u.protocol==="https:"||u.origin===location.origin)endpoint=u.href;} } catch {}
- function snapshot(){return ExtraTables.campSnapshot();}
+ function snapshot(){return CampMorris.snapshot() || ExtraTables.campSnapshot();}
+ function hint(id){return CampMorris.snapshot()?CampMorris.hint(id):ExtraTables.campHint(id);}
  function renderLesson(){
    by("lesson-step").textContent=(step+1)+" of "+lesson.length+" · "+lesson[step][0];
+   const teacher=lead[activeGame]||"cat";
+   by("lesson-speaker").textContent=teacher==="cat"?"Cat":"Canary";
    by("lesson-text").textContent=lesson[step][1];
    by("lesson-back").disabled=step===0;
    by("lesson-next").disabled=step===lesson.length-1;
  }
  function update(){
    const s=snapshot();
-   by("senet-hosts").hidden=!s;
-   if(!s){active=false;history=[];by("host-transcript").replaceChildren();step=0;return;}
-   if(!active){active=true;renderLesson();}
+   if(!s){mount.hidden=true;activeGame=null;history=[];by("host-transcript").replaceChildren();step=0;return;}
+   const destination=by(s.game==="morris"?"morris-host-mount":"extra-host-mount");
+   if(mount.parentElement!==destination)destination.append(mount);
+   mount.hidden=false;
+   if(activeGame!==s.game){activeGame=s.game;lesson=lessonsFor(s.game);step=0;history=[];by("host-transcript").replaceChildren();renderLesson();}
    if(lastRevision!==s.revision){lastRevision=s.revision;by("lesson-hint-text").textContent="";}
-   by("lesson-hint").disabled=!s.legal.length;
+   by("lesson-hint").disabled=!s.legal.length||s.game==="slahal";
+   by("lesson-hint").title=s.game==="slahal"?"The hosts cannot see hidden hands.":"Show a legal option without making the move.";
  }
  by("lesson-toggle").addEventListener("click",()=>{
    const p=by("lesson-content");p.hidden=!p.hidden;by("lesson-toggle").setAttribute("aria-expanded",String(!p.hidden));by("lesson-toggle").textContent=p.hidden?"Show lesson":"Hide lesson";
  });
  for(const [id,delta] of [["lesson-back",-1],["lesson-next",1]])by(id).addEventListener("click",()=>{step=Math.max(0,Math.min(lesson.length-1,step+delta));renderLesson();});
- by("lesson-hint").addEventListener("click",()=>{const h=ExtraTables.campHint();by("lesson-hint-text").textContent=h?"One available action: "+h.label+". You choose whether to use it.":"No move to highlight at present.";});
+ by("lesson-hint").addEventListener("click",()=>{const h=hint();by("lesson-hint-text").textContent=h?"One available action: "+h.label+". You choose whether to use it.":"No move to highlight at present.";});
  function addLine(speaker,text){
    const p=document.createElement("p"), b=document.createElement("strong");
    b.textContent=({visitor:"You",cat:"Cat",canary:"Canary"})[speaker]+": ";
@@ -54,15 +76,15 @@
      if(!response.ok)throw Error("Service unavailable");
      const data=await response.json();
      if(!Array.isArray(data.turns)||data.turns.length<1||data.turns.length>2||data.turns.some(t=>!["cat","canary"].includes(t.speaker)||typeof t.text!=="string"||t.text.length>600))throw Error("Invalid reply");
-     if(snapshot()?.revision!==s.revision){by("host-service-status").textContent="The board changed before the reply arrived. Ask again for current advice.";return;}
+     if(snapshot()?.revision!==s.revision||snapshot()?.game!==s.game){by("host-service-status").textContent="The board changed before the reply arrived. Ask again for current advice.";return;}
      history.push({speaker:"visitor",text:question});
      for(const t of data.turns){addLine(t.speaker,t.text);history.push({speaker:t.speaker,text:t.text});}
      history=history.slice(-6);
      if(typeof data.hintActionId==="string"&&s.legal.some(a=>a.id===data.hintActionId)){
-       const h=ExtraTables.campHint(data.hintActionId);if(h)by("lesson-hint-text").textContent="Suggested action: "+h.label;
+       const h=hint(data.hintActionId);if(h)by("lesson-hint-text").textContent="Suggested action: "+h.label;
      }
      by("host-service-status").textContent="The hosts can discuss games and the faire.";
    }catch{by("host-service-status").textContent="The hosts cannot answer right now. Your game and guided lesson remain available.";}finally{setPending(false);}
  });
- document.addEventListener("camp:state",update);update();
+ for(const event of ["camp:state","camp:morris","camp:route"])document.addEventListener(event,update);update();
 })();

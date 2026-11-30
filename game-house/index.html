@@ -17,9 +17,9 @@
   <script src="hand-games.js" defer></script>
   <script src="tables-content.js" defer></script>
   <script src="tables-render.js" defer></script>
-  <script src="tables-ui.js?v=2" defer></script>
-  <script src="app.js?v=2" defer></script>
-  <script src="camp-hosts.js?v=all1" defer></script>
+  <script src="tables-ui.js?v=all2" defer></script>
+  <script src="app.js?v=all2" defer></script>
+  <script src="camp-hosts.js?v=all2" defer></script>
   <script src="camp-pan.js" defer></script>
 </head>
 <body>
@@ -146,7 +146,7 @@
           <div id="extra-host-mount"><div class="senet-hosts" id="senet-hosts" hidden>
             <div class="host-pair"><img src="assets/cat-and-canary.png" alt="Cat on the left and Canary on the right, together at their table" width="426" height="186"><div class="host-names"><span>Cat</span><span>Canary</span></div></div>
             <section class="senet-lesson" aria-label="Guided lesson"><div class="lesson-head"><h2>Learn with the hosts</h2><button id="lesson-toggle" type="button" aria-expanded="true">Hide lesson</button></div><div id="lesson-content"><p id="lesson-step"></p><p id="lesson-speaker" class="lesson-speaker"></p><p id="lesson-text" aria-live="polite"></p><div class="lesson-actions"><button type="button" id="lesson-back">Previous</button><button type="button" id="lesson-next">Next</button><button type="button" id="lesson-hint">Highlight a legal move</button></div><p id="lesson-hint-text" role="status"></p></div></section>
-            <section class="host-conversation" aria-labelledby="host-conversation-title"><h2 id="host-conversation-title">Ask the hosts</h2><p id="host-service-status" role="status">Live AI conversation is not connected in this prototype. The board and guided lesson work independently.</p><form id="host-chat-form"><label for="host-speaker">Speak to</label><select id="host-speaker"><option value="both">Both hosts</option><option value="cat">Cat</option><option value="canary">Canary</option></select><label for="host-question">Your question</label><input id="host-question" maxlength="300" placeholder="Ask about this game or the faire…" autocomplete="off" disabled><button id="host-send" type="submit" disabled>Ask</button></form><div id="host-transcript" role="log" aria-live="polite"></div></section>
+            <section class="host-conversation" aria-labelledby="host-conversation-title"><h2 id="host-conversation-title">Ask the hosts</h2><p id="host-service-status" role="status">The guided lesson is available now. Live AI conversation is not connected yet.</p><form id="host-chat-form"><label for="host-speaker">Speak to</label><select id="host-speaker"><option value="both">Both hosts</option><option value="cat">Cat</option><option value="canary">Canary</option></select><label for="host-question">Your question</label><input id="host-question" maxlength="300" placeholder="Ask about this game or the faire…" autocomplete="off" disabled><button id="host-send" type="submit" disabled>Ask</button></form><div id="host-transcript" role="log" aria-live="polite"></div></section>
           </div></div>
           <section class="extra-console" aria-label="Turn and controls">
             <div class="extra-turn-row" role="status" aria-live="polite" aria-atomic="true">

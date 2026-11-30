@@ -8,10 +8,10 @@ try {
     const page=await browser.newPage({viewport:{width,height:width===393?852:1000}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:8000/game-house/',{waitUntil:'networkidle'});
-    assert.equal(await page.locator('.camp-floor .camp-table').count(),5);
+    assert.equal(await page.locator('.camp-floor .camp-table').count(),10);
     assert.equal(await page.locator('.camp-directory-list a').count(),10);
-    assert.equal(await page.locator('.camp-floor .camp-table:visible').count(),5);
-    assert.ok(await page.locator('.camp-scene-art').evaluate(img=>img.complete&&img.naturalWidth>0));
+    assert.equal(await page.locator('.camp-floor .camp-table:visible').count(),10);
+    assert.ok(await page.locator('.camp-scene-art').evaluateAll(imgs=>imgs.length===2&&imgs.every(img=>img.complete&&img.naturalWidth>0)));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'arrival overflow');
     await page.screenshot({path:'camp-review/arrival-'+width+'.png',fullPage:true});
     await page.locator('.camp-table[href="#play-senet"]').click();
@@ -39,11 +39,11 @@ try {
     await page.locator('.camp-table[href="#play-ur"]').click();
     await page.locator('#extra-title').waitFor({state:'visible'});
     assert.match(await page.locator('#extra-title').textContent(),/Royal Game of Ur/);
-    assert.equal(await page.locator('#senet-hosts').isVisible(),false);
+    assert.equal(await page.locator('#senet-hosts').isVisible(),true);
     await page.locator('#extra-game .back-link').click();
     assert.equal(await page.locator('#hounds-set [data-peg-hole]').count(),59);
-    assert.equal(await page.locator('#hounds-set [data-piece="hound-peg"]').count(),5);
-    assert.equal(await page.locator('#hounds-set [data-piece="jackal-peg"]').count(),5);
+    assert.equal(await page.locator('#hounds-set [data-piece="hound-peg"]').count(),10);
+    assert.equal(await page.locator('#hounds-set [data-piece="jackal-peg"]').count(),10);
     assert.equal(await page.locator('#roman-set [data-roman-mark]').count(),36);
     assert.equal(await page.locator('#roman-set [data-piece="roman-dark"]').count(),15);
     assert.equal(await page.locator('#roman-set [data-piece="roman-light"]').count(),15);
@@ -53,6 +53,38 @@ try {
       assert.match(await page.locator('#extra-title').textContent(),title);
       await page.locator('#extra-actions button').first().click();
       await page.locator('#extra-game .back-link').click();
+    }
+    // Every illustration links to the real game, including the second pavilion.
+    for(const key of ['pachisi','chaupar','yut','slahal','astragaloi']){
+      const link=page.locator('.camp-table[href="#play-'+key+'"]');
+      await link.scrollIntoViewIfNeeded();
+      const scroll=await page.locator('#camp-pan').evaluate(e=>e.scrollLeft);
+      await link.click();
+      await page.locator('#senet-hosts').waitFor({state:'visible'});
+      assert.equal(await page.evaluate(()=>ExtraTables.campSnapshot().game),key);
+      await page.locator('#lesson-next').click();
+      assert.match(await page.locator('#lesson-step').textContent(),/^2 of /);
+      await page.locator('#extra-actions button').first().click();
+      await page.locator('#extra-game .back-link').click();
+      await page.waitForTimeout(100);
+      assert.ok(Math.abs(await page.locator('#camp-pan').evaluate(e=>e.scrollLeft)-scroll)<5,'return-to-table position');
+    }
+    await page.locator('.camp-table[href="#play"]').click();
+    await page.locator('#morris-host-mount #senet-hosts').waitFor({state:'visible'});
+    await page.locator('#lesson-next').click();
+    assert.match(await page.locator('#lesson-step').textContent(),/^2 of /);
+    await page.locator('#game .back-link').click();
+    const rail=page.locator('#camp-pan');
+    await rail.evaluate(e=>e.scrollTo({left:0,behavior:'instant'}));
+    await page.waitForTimeout(60);
+    await page.locator('.pan-right').click();
+    await page.waitForTimeout(500);
+    assert.ok(await rail.evaluate(e=>e.scrollLeft)>0);
+    await rail.evaluate(e=>e.scrollTo({left:e.scrollWidth,behavior:'instant'}));
+    await page.waitForTimeout(100);
+    await page.screenshot({path:'camp-review/gher-'+width+'.png',fullPage:true});
+    for(const [kind,n] of [['pachisi-pawn',16],['chaupar-pawn',16],['cowrie',6],['long-die',3],['yut-mal',8],['yut-stick',4],['tally-stick',10],['slahal-bone',4],['knucklebone',4]]){
+      assert.equal(await page.locator('.gher-scene [data-piece="'+kind+'"]').count(),n);
     }
     assert.deepEqual(errors,[]);
     await page.close();
