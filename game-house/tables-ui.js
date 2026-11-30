@@ -17,6 +17,8 @@ const ExtraTables = (() => {
   const group = by("extra-dice-options");
   let key, mode, state, filter, highlighted, timer, visible, storageReady = true;
   let boardLayout, boardMoves = [];
+  let campRevision = 0;
+  let practiceBackup = null;
   const lastModeKey = id => "cat-v-canary.mode." + id;
   const stateKey = (id, kind) => "cat-v-canary.table.v1." + id + "." + kind;
   const plain = id => by(id).textContent;
@@ -38,6 +40,7 @@ const ExtraTables = (() => {
     return fresh;
   }
   function save() {
+    if (practiceBackup) return;
     try {
       localStorage.setItem(lastModeKey(key), mode);
       localStorage.setItem(stateKey(key, mode), JSON.stringify(state));
@@ -276,10 +279,13 @@ const ExtraTables = (() => {
     const shown = renderActions(choices, bot, focus);
     drawBoard(bot ? [] : shown);
     renderScores();
-    setText("extra-save-note", storageReady ? "Progress saves on this device." : "This browser cannot save progress.");
+    setText("extra-save-note", practiceBackup ? "Practice match — your saved game is untouched." : storageReady ? "Progress saves on this device." : "This browser cannot save progress.");
     root.querySelectorAll("[data-extra-mode]").forEach(element => {
       element.setAttribute("aria-pressed", String(element.dataset.extraMode === mode));
     });
+    campRevision++;
+    root.dataset.campTable = key;
+    document.dispatchEvent(new CustomEvent('camp:state'));
     schedule();
   }
 
@@ -367,6 +373,7 @@ const ExtraTables = (() => {
   dialogs.forEach(d => d.addEventListener("close", schedule));
   root.querySelectorAll("[data-extra-mode]").forEach(b => b.addEventListener("click", () => {
     if (b.dataset.extraMode === mode) return;
+    if (practiceBackup) endPractice(false);
     captureCue.clear();
     mode = b.dataset.extraMode;
     state = restore(key, mode);
@@ -379,6 +386,7 @@ const ExtraTables = (() => {
   function open(id, focus = true) {
     if (!engines[id]) return false;
     if (!visible || id !== key) {
+      if (practiceBackup) endPractice(false);
       clearTimeout(timer);
       captureCue.clear();
       key = id;
@@ -401,12 +409,69 @@ const ExtraTables = (() => {
   }
 
   function close() {
+    if (practiceBackup) endPractice(false);
     visible = false;
     clearTimeout(timer);
     captureCue.clear();
     root.hidden = true;
+    delete root.dataset.campTable;
+    campRevision++;
+    document.dispatchEvent(new CustomEvent('camp:state'));
     for (const d of dialogs) if (d.open) d.close();
   }
 
-  return { open, close, hasSave };
+  // Read-only teaching view. IDs identify legal choices for the current revision only.
+  function campSnapshot() {
+    if (!visible) return null;
+    const choices = isBot() ? [] : engine().options(state);
+    const view = {
+      game: key, revision: campRevision, mode, turn: state.turn, phase: state.phase,
+      winner: state.winner, bot: isBot(), practice: Boolean(practiceBackup),
+      pending: (state.pending || []).slice(),
+      cast: state.last ? { kind: state.last.kind, faces: state.last.faces.slice() } : null,
+      legal: choices.slice(0,128).map((a,i) => ({
+        id: campRevision + ":" + i, type: a.type, label: a.label,
+        from: Number.isInteger(a.from) ? a.from : null, to: Number.isInteger(a.to) ? a.to : null
+      }))
+    };
+    // Do not expose hidden Slahal hands, even when the player is the hider.
+    if (key === "slahal") { view.sticks = state.sticks.slice(); view.holder = state.holder; }
+    else view.pieces = structuredClone(state.pieces);
+    return view;
+  }
+  function campHint(actionId) {
+    const snap = campSnapshot();
+    if (!snap || !snap.legal.length || key === "slahal") return null;
+    const choices = engine().options(state).slice(0,128);
+    let index;
+    if (actionId !== undefined) {
+      index = snap.legal.findIndex(a => a.id === actionId);
+      if (index < 0) return null;
+    } else {
+      index = choices.reduce((best,a,i) => (a.weight ?? -10000) > (choices[best].weight ?? -10000) ? i : best,0);
+    }
+    const option = choices[index];
+    highlighted = option.tile;
+    if (option.group && option.group !== filter) {filter=option.group; renderActions(choices,false);}
+    drawBoard(choices.filter(a=>!a.group||a.group===filter));
+    const b = [...controls.children].find(el => el.textContent === option.label);
+    if (b) b.focus({preventScroll:true});
+    return {label:option.label,type:option.type};
+  }
+
+  function practice() {
+    if (!visible) return;
+    if (!practiceBackup) practiceBackup={state,mode,key};
+    clearTimeout(timer);captureCue.clear();
+    state=engine().start();highlighted=undefined;filter=undefined;
+    render();
+  }
+  function endPractice(redraw=true) {
+    if(!practiceBackup)return;
+    clearTimeout(timer);captureCue.clear();
+    ({state,mode,key}=practiceBackup);practiceBackup=null;
+    highlighted=undefined;filter=undefined;
+    if(redraw&&visible)render();
+  }
+  return { open, close, hasSave, campSnapshot, campHint, practice, endPractice };
 })();

@@ -1,0 +1,7 @@
+# Isolated Game House AI deployment
+
+This directory is a self-contained Cloudflare Workers application. The rest of the website remains on GitHub Pages. Deploy ONLY while the Guild's account is on Workers Free, with no paid-model upgrade, new billing, custom domain, DNS changes, or replacement of existing projects. The free daily model allocation is finite; the browser retains the guided lessons when the service is unavailable.
+
+The Wrangler configuration declares the AI and native rate limiting bindings; rate limiting bindings are not currently visible in the dashboard (https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). Requests are rate-limited per key per Cloudflare location; this is not a global strict quota. The account-level free AI quota is separate.
+
+Use the existing authenticated Guild account and run from this directory: npm install, npm run check, npm run deploy. No token belongs in the repository. Verify actual deployment URL, account plan, both bindings, preflight CORS, an in-scope question and off-topic refusals before configuring the website's camp-host-endpoint metadata. Do not claim live AI until a real inference succeeds. Test multiple adversarial questions, current-game rules and stale move IDs; the mock tests do not prove perfect containment. Do not merge the review design into the main public game-house without the Director's approval.
