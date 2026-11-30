@@ -23,3 +23,6 @@
 .secondary .subpage .hero .btn.secondary,.secondary .subpage .darksection .btn.secondary{color:#fffaf0}
 .secondary .subpage .btn.dark{color:#fff}
 @media(max-width:700px){.secondary .guild-masthead{padding:0 8px 12px}.secondary .guild-masthead .guild-banner-link{max-width:320px}.secondary .guild-masthead nav{gap:6px}.secondary .guild-masthead nav a{flex:1 1 27%;padding:7px 5px;font-size:16px;overflow-wrap:anywhere}.secondary .guild-masthead nav a:last-child{flex-basis:100%}}
+
+/* Hospitality folios: restrained ink-and-paper cards, no added image downloads. */
+.secondary .guild-amenities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:24px 0}.secondary .guild-amenities article{min-width:0;padding:18px 20px;border:1px solid #ad8b59;background:#f9edcf;box-shadow:3px 4px 0 #a38b5933}.secondary .guild-amenities article h3{margin:0 0 8px;font-size:1.35rem}.secondary .guild-amenities article p{margin:0;overflow-wrap:anywhere}.secondary .guild-amenities article::before{content:"";display:block;width:8px;height:8px;margin:0 0 11px;background:#8b2b3a;transform:rotate(45deg)}@media(max-width:620px){.secondary .guild-amenities{grid-template-columns:1fr;gap:12px}.secondary .guild-amenities article{padding:16px}}
