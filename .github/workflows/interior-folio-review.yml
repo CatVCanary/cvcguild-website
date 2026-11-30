@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   check:
-    if: github.event.pull_request.head.ref == 'quill/guild-interior-content-polish'
+    if: github.event.pull_request.head.ref == 'quill/guild-interior-content-polish' || github.event.pull_request.head.ref == 'quill/hospitality-and-staff'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
           import assert from 'node:assert/strict';
           const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
           const base='http://127.0.0.1:8000/';
-          const pages=['about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html'];
+          const pages=['index.html','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','privacy.html'];
           const expected=['index.html','about.html','programs.html','codex.html','stories.html','photographs.html','support.html','land.html','contact.html','game-house/'];
           try {
             for(const width of [390,1440]){
@@ -48,14 +48,15 @@ jobs:
                 console.log(width,path,JSON.stringify(stats),errors);
                 assert.equal(stats.h1,1);
                 assert.ok(stats.width<=width+2,'Horizontal overflow');
-                assert.deepEqual(stats.nav,expected);
-                assert.deepEqual(stats.current,path==='privacy.html'?[]:[path]);
-                assert.ok(stats.banner>0&&stats.skip);
+                if(path!=='index.html') assert.deepEqual(stats.nav,expected);
+                if(path!=='index.html') assert.deepEqual(stats.current,path==='privacy.html'?[]:[path]);
+                if(path!=='index.html') assert.ok(stats.banner>0&&stats.skip);
+                else {assert.ok(await page.locator('a[href="programs.html#hospitality"]').count());assert.ok(await page.locator('a[href="about.html#volunteer"]').count());}
                 assert.deepEqual(stats.images,[]);
                 assert.deepEqual(errors,[]);
                 if(path==='support.html')assert.ok(await page.locator('a[href="https://account.venmo.com/u/Cvcguild"]').count());
-                if(path==='about.html')assert.ok(await page.locator('#volunteer').count());
-                if(path==='programs.html')assert.ok(await page.locator('#hospitality').count());
+                if(path==='about.html'){assert.equal(await page.locator('#volunteer .guild-amenities article').count(),6);assert.ok((await page.locator('#volunteer').innerText()).includes('Running hot water'));}
+                if(path==='programs.html'){assert.equal(await page.locator('#hospitality .guild-amenities article').count(),4);assert.ok((await page.locator('#hospitality').innerText()).includes('Solo vendors'));}
                 if(path==='stories.html')assert.ok(await page.locator('#guild-stories').count());
                 if(['about.html','support.html','photographs.html','codex.html'].includes(path))await page.screenshot({path:'/tmp/folio-'+width+'-'+path+'.png',fullPage:true});
                 page.off('pageerror',handler);
