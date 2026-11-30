@@ -1,0 +1,69 @@
+name: Homepage performance pass two
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.event.pull_request.head.ref == 'quill/homepage-performance-pass2' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - name: Create AVIF alternatives and inline homepage stylesheet
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import re
+          images=[('assets/pavilion-mobile.webp','pavilion-mobile',[480,800]),('assets/pavilion-web.webp','pavilion-desktop',[960,1600]),('game-house/assets/guild-banner-linen.png','guild-banner',[480,800,1200,1600])]
+          for path,stem,widths in images:
+              with Image.open(path) as im:
+                  for width in widths:
+                      pic=im.copy()
+                      pic.thumbnail((width,10000),Image.Resampling.LANCZOS)
+                      dest=Path(f'assets/fast-{stem}-{width}.avif')
+                      pic.save(dest,format='AVIF',quality=70,speed=4)
+                      with Image.open(dest) as check:
+                          assert check.size==pic.size
+                          check.load()
+                      print(dest,pic.size,dest.stat().st_size)
+          p=Path('index.html')
+          s=p.read_text()
+          if '<link rel="stylesheet" href="assets/home-critical.css">' in s:
+              css=Path('assets/home-critical.css').read_text().replace("url('Kingthings-Versalis.ttf')","url('assets/Kingthings-Versalis.ttf')")
+              s=s.replace('<link rel="stylesheet" href="assets/home-critical.css">','<style>'+css+'</style>',1)
+          if 'type="image/avif"' not in s:
+              def source(stem,widths,media='',sizes='100vw'):
+                  srcset=', '.join(f'assets/fast-{stem}-{w}.avif {w}w' for w in widths)
+                  return f'<source type="image/avif"{media} srcset="{srcset}" sizes="{sizes}">'
+              needle='<picture class="pavilion-picture">'
+              assert needle in s
+              s=s.replace(needle,needle+source('pavilion-mobile',[480,800],' media="(max-width: 700px)"'),1)
+              needle='<img class="pavilion-frame"'
+              s=s.replace(needle,source('pavilion-desktop',[960,1600],' media="(min-width: 701px)"','(max-width: 1450px) 100vw, 1450px"'.rstrip('"'))+needle,1)
+              pattern=r'(<img class="approved-banner"[^>]+>)'
+              s,n=re.subn(pattern,lambda m:'<picture class="banner-picture">'+source('guild-banner',[480,800,1200,1600],sizes='(max-width: 520px) 100vw, (max-width: 700px) 520px, 760px')+m.group(1)+'</picture>',s,count=1)
+              assert n==1
+              s=s.replace('</head>','<style>.banner-picture{display:block;width:100%;max-width:760px}</style></head>',1)
+              # Preload the responsive AVIF pavilion before the stylesheet; browsers without AVIF still use WebP.
+              preload='<link rel="preload" as="image" type="image/avif" media="(max-width: 700px)" imagesrcset="assets/fast-pavilion-mobile-480.avif 480w, assets/fast-pavilion-mobile-800.avif 800w" imagesizes="100vw" fetchpriority="high">'
+              s=s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">',preload+'<link rel="preconnect" href="https://fonts.googleapis.com">',1)
+          p.write_text(s)
+          PY
+      - name: Commit generated alternatives
+        run: |
+          git add index.html assets/fast-*.avif
+          git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Use AVIF responsive images with WebP fallback and inline stylesheet"
+          git push origin HEAD:quill/homepage-performance-pass2
