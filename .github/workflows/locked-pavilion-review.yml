@@ -50,9 +50,10 @@ jobs:
                   const data=await page.evaluate(()=>({width:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getBoundingClientRect().width>0).map(i=>i.src)}));
                   assert.ok(data.width<=width+2,'Horizontal overflow: '+data.width);
                   assert.deepEqual(data.broken,[]);assert.deepEqual(errors,[]);
+                  if(route==='index.html'&&width<500){assert.ok(await page.locator('.cv-portrait-home').isVisible());assert.ok(await page.locator('.cv-portrait-welcome img').evaluate(i=>i.naturalWidth>0));}
                   if(route==='hospitality.html'){
                     const src=await page.locator('.cv-stage .cv-art img').evaluate(i=>i.currentSrc);
-                    assert.ok(src.endsWith(width<500?'mobile-original.png':'desktop-web.png'),'Wrong frame selected');
+                    assert.ok(src.endsWith('desktop-web.png'),'Wrong frame selected');
                     const copy=await page.locator('main').innerText();
                     for(const term of ['reserved for badged event participants','wheelchairs','non-public lounge'])assert.ok(copy.includes(term),term);
                   }
@@ -64,11 +65,13 @@ jobs:
                 const stage=page.locator('.cv-play-stage:visible').first();
                 await stage.waitFor({state:'visible',timeout:5000});
                 const src=await stage.locator('picture img').evaluate(i=>i.currentSrc);
-                assert.ok(src.endsWith(width<500?'mobile-original.png':'desktop-web.png'),'Wrong game frame');
+                assert.ok(src.endsWith('desktop-web.png'),'Wrong game frame');
                 const handGame=['play-slahal','play-astragaloi'].includes(game);
                 const board=stage.locator(handGame?'.extra-hand-tray:visible':'.board-frame:visible,.extra-board-frame:visible').first();
                 await board.waitFor({state:'visible',timeout:5000});
                 const box=await board.boundingBox();assert.ok(box&&box.width>0&&box.height>0,'Play equipment not rendered');
+                if(width<500){assert.ok(box.width>=width-24,'Mobile play area too narrow: '+box.width);if(['play-senet','play-ur','play-ludus'].includes(game)){const size=await board.locator('canvas').evaluate(c=>({w:c.width,h:c.height}));assert.ok(size.h>size.w,'Long board not vertical');}}
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=width+2,'Game horizontal overflow');
                 await page.screenshot({path:'/tmp/cvc-review/'+width+'-'+game+'.png',fullPage:true});
                 const toggle=page.locator('.cv-game-controls button:visible').first();
                 await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
