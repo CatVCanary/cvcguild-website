@@ -345,6 +345,10 @@ const ExtraTables = (() => {
     dialog.scrollTop = 0;
   }
 
+  // Rebuild the visual coordinate map when crossing the portrait breakpoint; game state stays unchanged.
+  matchMedia("(max-width:720px),(max-aspect-ratio:3/4)").addEventListener("change", () => {
+    if (visible) { captureCue.clear(); render(); }
+  });
   art.addEventListener("click", chooseBoardDestination);
   by("extra-quick").addEventListener("click", () => showGuide(false));
   by("extra-rules").addEventListener("click", () => showGuide(true));
