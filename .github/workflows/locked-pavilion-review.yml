@@ -65,8 +65,10 @@ jobs:
                 await stage.waitFor({state:'visible',timeout:5000});
                 const src=await stage.locator('picture img').evaluate(i=>i.currentSrc);
                 assert.ok(src.endsWith(width<500?'mobile-original.png':'desktop-web.png'),'Wrong game frame');
-                const board=stage.locator('.board-frame,.extra-board-frame').first();
-                const box=await board.boundingBox();assert.ok(box&&box.width>0&&box.height>0,'Board not rendered');
+                const handGame=['play-slahal','play-astragaloi'].includes(game);
+                const board=stage.locator(handGame?'.extra-hand-tray:visible':'.board-frame:visible,.extra-board-frame:visible').first();
+                await board.waitFor({state:'visible',timeout:5000});
+                const box=await board.boundingBox();assert.ok(box&&box.width>0&&box.height>0,'Play equipment not rendered');
                 await page.screenshot({path:'/tmp/cvc-review/'+width+'-'+game+'.png',fullPage:true});
                 const toggle=page.locator('.cv-game-controls button:visible').first();
                 await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
