@@ -79,3 +79,10 @@ body.cv-game-house .game-aside{grid-template-columns:repeat(auto-fit,minmax(min(
 .cv-article{margin-top:.5rem!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Hand games use an equipment tray rather than a canvas. Keep both inside the same locked frame. */
+.cv-play-opening>[hidden]{display:none!important}
+.cv-play-opening>.extra-hand-tray{box-sizing:border-box;width:100%;max-height:100%;min-height:0;overflow:auto;margin:0;padding:.4rem;background:transparent;border:0;box-shadow:none}
+.cv-play-opening>.extra-hand-tray .bone-pair{padding:.4rem .2rem}
+.cv-play-stage.cv-expanded .cv-play-opening>.extra-hand-tray{max-height:none;overflow:visible;background:#efe4cb;border:1px solid #a47d45;padding:.8rem}
+.cv-play-stage.cv-hand-game .cv-play-opening{overflow:auto;overscroll-behavior:contain}
