@@ -5,8 +5,23 @@ function setupStage(board,handTray){
  const opening=document.createElement("div");opening.className="cv-play-opening";stage.append(opening);
  const controls=document.createElement("div");controls.className="cv-game-controls";const toggle=document.createElement("button");toggle.type="button";toggle.setAttribute("aria-expanded","false");toggle.textContent="Enlarge play area";controls.append(toggle);
  board.before(controls,stage);opening.append(board);if(handTray)opening.append(handTray);
- function fit(){stage.classList.toggle("cv-hand-game",Boolean(handTray&&!handTray.hidden));if(matchMedia("(max-width:720px),(max-aspect-ratio:3/4)").matches||stage.classList.contains("cv-expanded")||!opening.clientWidth||!opening.clientHeight){opening.style.removeProperty("--cv-board-width");return;}const canvas=board.querySelector("canvas");const ratio=canvas&&canvas.width&&canvas.height?canvas.width/canvas.height:1;const w=Math.max(1,Math.floor(Math.min(opening.clientWidth-6,(opening.clientHeight-6)*ratio)));opening.style.setProperty("--cv-board-width",w+"px");}
- toggle.addEventListener("click",()=>{const expanded=stage.classList.toggle("cv-expanded");toggle.textContent=expanded?"Return to pavilion":"Enlarge play area";toggle.setAttribute("aria-expanded",String(expanded));fit();});
+ const phone=matchMedia("(max-width:720px),(max-aspect-ratio:3/4)");
+ function fit(){
+  const hand=Boolean(handTray&&!handTray.hidden),expanded=stage.classList.contains("cv-expanded");
+  stage.classList.toggle("cv-hand-game",hand);
+  toggle.textContent=phone.matches?(expanded?"Use full width":"Fit whole board"):(expanded?"Return to pavilion":"Enlarge play area");
+  board.style.removeProperty("width");board.style.removeProperty("margin-inline");
+  if(handTray){handTray.style.removeProperty("width");handTray.style.removeProperty("margin-inline");}
+  const canvas=board.querySelector("canvas"),ratio=canvas&&canvas.width&&canvas.height?canvas.width/canvas.height:1;
+  if(phone.matches){opening.style.removeProperty("--cv-board-width");
+   if(expanded&&!hand&&opening.clientWidth){const w=Math.min(opening.clientWidth,Math.max(100,window.innerHeight-72)*ratio);board.style.width=Math.floor(w)+"px";board.style.marginInline="auto";}
+   return;
+  }
+  if(expanded||!opening.clientWidth||!opening.clientHeight){opening.style.removeProperty("--cv-board-width");return;}
+  const w=Math.max(1,Math.floor(Math.min(opening.clientWidth-6,(opening.clientHeight-6)*ratio)));opening.style.setProperty("--cv-board-width",w+"px");
+ }
+ toggle.addEventListener("click",()=>{const expanded=stage.classList.toggle("cv-expanded");toggle.setAttribute("aria-expanded",String(expanded));fit();});
+ phone.addEventListener("change",fit);window.addEventListener("resize",fit);
  if("ResizeObserver"in window)new ResizeObserver(fit).observe(opening);if(handTray)new MutationObserver(fit).observe(handTray,{attributes:true,attributeFilter:["hidden"]});const canvas=board.querySelector("canvas");if(canvas)new MutationObserver(fit).observe(canvas,{attributes:true,attributeFilter:["width","height"]});requestAnimationFrame(fit);
 }
 function guide(parent,title,instruction){if(!parent||!title||!instruction)return;const box=document.createElement("p");box.className="cv-tutor";const label=document.createElement("strong");label.textContent="At the table · ";const copy=document.createElement("span");box.append(label,copy);parent.after(box);function refresh(){const t=title.textContent.trim(),i=instruction.textContent.trim();if(!t&&!i)return;const voice=/canary/i.test(t)?"Canary":/cat/i.test(t)?"Cat":"Cat & Canary";label.textContent=voice+" · ";copy.textContent=i||t;}new MutationObserver(refresh).observe(title,{childList:true,subtree:true,characterData:true});new MutationObserver(refresh).observe(instruction,{childList:true,subtree:true,characterData:true});refresh();}
