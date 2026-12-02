@@ -86,3 +86,38 @@ body.cv-game-house .game-aside{grid-template-columns:repeat(auto-fit,minmax(min(
 .cv-play-opening>.extra-hand-tray .bone-pair{padding:.4rem .2rem}
 .cv-play-stage.cv-expanded .cv-play-opening>.extra-hand-tray{max-height:none;overflow:visible;background:#efe4cb;border:1px solid #a47d45;padding:.8rem}
 .cv-play-stage.cv-hand-game .cv-play-opening{overflow:auto;overscroll-behavior:contain}
+
+/* Director's Dec 1 correction: desktop artwork is approved; retired mobile composition must not be reused. */
+@media(max-width:720px),(max-aspect-ratio:3/4){
+ .cv-portrait-home{display:block;position:relative;max-width:560px;margin:0 auto;background:#291916;border:2px solid #8e672d;color:#f9e9c5;overflow:hidden;text-align:center}
+ .cv-portrait-brand{position:relative;overflow:hidden;aspect-ratio:3.9;box-shadow:0 2px 0 #b9954c}
+ .cv-portrait-brand img{position:absolute;max-width:none!important;width:179%;height:auto;left:-39.5%;top:-24%;display:block}
+ .cv-pennants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 6px;padding:8px 9px 12px;background:linear-gradient(#301b17,#78222c 62%,#301b17)}
+ .cv-pennants a{display:flex;align-items:center;justify-content:center;min-height:53px;padding:4px 3px 12px;color:#fff2cb;background:#2c201b;box-shadow:inset 0 0 0 2px #c69740;font:700 clamp(15px,4.5vw,21px)/1.05 'Cormorant Unicase',Georgia,serif;text-decoration:none;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%)}
+ .cv-pennants a[aria-current="page"]{background:#891e2e}.cv-pennants a:focus-visible{outline:none;background:#5a3417;box-shadow:inset 0 0 0 4px #fff2cb}
+ .cv-portrait-welcome{position:relative;overflow:hidden;aspect-ratio:1448/695;background:#ead9ae}
+ .cv-portrait-welcome img{position:absolute;width:100%;height:auto;max-width:none;left:0;top:-56.25%;display:block}
+ .cv-portrait-play{display:block;margin:10px auto 6px;max-width:95%;padding:12px 6px;min-height:48px;color:#fff3d5!important;background:#831f2e;border:3px double #d8b05c;text-decoration:none;font:700 1.35rem/1.1 'Cormorant Unicase',Georgia,serif}
+ .cv-portrait-tagline{font:1rem/1.25 'IM Fell English',Georgia,serif;margin:6px 0 12px;color:#f4e2bb}
+ .cv-restored-home .cv-links{border-block:2px solid #af843c;background:#f2e5c9}
+ .cv-hospitality-stage{aspect-ratio:auto;max-width:560px;background:#f4e7cc;border:3px double #9b752f;border-top:0}
+ .cv-hospitality-stage>.cv-art{position:relative;inset:auto;height:auto;aspect-ratio:1536/1024;z-index:auto;overflow:hidden;background:#f4e7cc}
+ .cv-hospitality-stage>.cv-art img{object-fit:contain}
+ .cv-hospitality-stage .cv-opening{position:relative;inset:auto;overflow:visible;padding:12px;background:#f4e7cc;max-width:100%}
+ .cv-hospitality-stage .cv-opening h1{font-size:clamp(1.6rem,7vw,2.4rem)}
+ /* Wide playable portrait table: no fixed-height artwork aperture and no side rails stealing board width. */
+ body.cv-game-house .game-view{width:calc(100% - 8px);max-width:560px}
+ body.cv-game-house .game-layout,body.cv-game-house .extra-layout{gap:.65rem}
+ body.cv-game-house .game-heading,body.cv-game-house .back-link{margin-inline:6px}
+ .cv-play-stage{aspect-ratio:auto;max-width:none;background:#f2dfb5;border:2px solid #9c7134;overflow:visible;padding:0;box-sizing:border-box}
+ .cv-play-stage picture{position:relative;inset:auto;height:20px;overflow:hidden;background:#761f2c;z-index:auto}
+ .cv-play-stage picture img{display:block;width:100%;height:auto;object-fit:contain;transform:translateY(-12%)}
+ .cv-play-opening{position:relative;inset:auto;display:block;padding:0;overflow:visible!important}
+ .cv-play-opening>.board-frame,.cv-play-opening>.extra-board-frame,.cv-play-opening>.extra-hand-tray{width:100%;max-width:none!important;min-width:0;margin:0;padding:0;border:0;box-shadow:none;background:transparent;box-sizing:border-box}
+ .cv-play-opening>.board-frame #board{width:100%;max-width:none}
+ .cv-play-opening .extra-board-surface{width:100%;max-width:none!important;margin:0}
+ .cv-play-opening .extra-board-frame canvas{display:block;width:100%;height:auto;border:0}
+ .cv-play-opening>.extra-hand-tray{padding:.25rem}
+ .cv-play-stage.cv-expanded{border:0}
+ .cv-play-stage.cv-expanded .cv-play-opening>.board-frame,.cv-play-stage.cv-expanded .cv-play-opening>.extra-board-frame{padding:0;border:0}
+}
