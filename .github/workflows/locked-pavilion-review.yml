@@ -70,6 +70,7 @@ jobs:
                 const board=stage.locator(handGame?'.extra-hand-tray:visible':'.board-frame:visible,.extra-board-frame:visible').first();
                 await board.waitFor({state:'visible',timeout:5000});
                 const box=await board.boundingBox();assert.ok(box&&box.width>0&&box.height>0,'Play equipment not rendered');
+                console.log('BOARD_GEOMETRY',JSON.stringify({width,game,boardWidth:box.width,boardHeight:box.height,viewportShare:box.width/width}));
                 if(width<500){assert.ok(box.width>=width-24,'Mobile play area too narrow: '+box.width);if(['play-senet','play-ur','play-ludus'].includes(game)){const size=await board.locator('canvas').evaluate(c=>({w:c.width,h:c.height}));assert.ok(size.h>size.w,'Long board not vertical');}}
                 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=width+2,'Game horizontal overflow');
                 await page.screenshot({path:'/tmp/cvc-review/'+width+'-'+game+'.png',fullPage:true});
