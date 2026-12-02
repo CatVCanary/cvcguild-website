@@ -1,0 +1,18 @@
+/* Presentation only. Existing game engines, moves, scores, saves and rules remain authoritative. */
+(()=>{"use strict";
+function setupStage(board){
+ const stage=document.createElement("div");stage.className="cv-play-stage";const art=document.createElement("picture");art.setAttribute("aria-hidden","true");art.innerHTML='<source media="(max-width:720px),(max-aspect-ratio:3/4)" srcset="../Q-LOCKED/frames/mobile-original.png"><img src="../Q-LOCKED/frames/desktop-web.png" alt="" draggable="false">';stage.append(art);
+ const opening=document.createElement("div");opening.className="cv-play-opening";stage.append(opening);
+ const controls=document.createElement("div");controls.className="cv-game-controls";const toggle=document.createElement("button");toggle.type="button";toggle.setAttribute("aria-expanded","false");toggle.textContent="Enlarge game board";controls.append(toggle);
+ board.before(controls,stage);opening.append(board);
+ function fit(){if(stage.classList.contains("cv-expanded")||!opening.clientWidth||!opening.clientHeight){opening.style.removeProperty("--cv-board-width");return;}const canvas=board.querySelector("canvas");const ratio=canvas&&canvas.width&&canvas.height?canvas.width/canvas.height:1;const w=Math.max(1,Math.floor(Math.min(opening.clientWidth-6,(opening.clientHeight-6)*ratio)));opening.style.setProperty("--cv-board-width",w+"px");}
+ toggle.addEventListener("click",()=>{const expanded=stage.classList.toggle("cv-expanded");toggle.textContent=expanded?"Return to pavilion":"Enlarge game board";toggle.setAttribute("aria-expanded",String(expanded));fit();});
+ if("ResizeObserver"in window)new ResizeObserver(fit).observe(opening);const canvas=board.querySelector("canvas");if(canvas)new MutationObserver(fit).observe(canvas,{attributes:true,attributeFilter:["width","height"]});requestAnimationFrame(fit);
+}
+function guide(parent,title,instruction){if(!parent||!title||!instruction)return;const box=document.createElement("p");box.className="cv-tutor";const label=document.createElement("strong");label.textContent="At the table · ";const copy=document.createElement("span");box.append(label,copy);parent.after(box);function refresh(){const t=title.textContent.trim(),i=instruction.textContent.trim();if(!t&&!i)return;const voice=/canary/i.test(t)?"Canary":/cat/i.test(t)?"Cat":"Cat & Canary";label.textContent=voice+" · ";copy.textContent=i||t;}new MutationObserver(refresh).observe(title,{childList:true,subtree:true,characterData:true});new MutationObserver(refresh).observe(instruction,{childList:true,subtree:true,characterData:true});refresh();}
+const morris=document.querySelector("#game .board-frame");const extra=document.querySelector("#extra-board-frame");if(morris)setupStage(morris);if(extra)setupStage(extra);
+guide(document.querySelector("#game .turn-banner"),document.querySelector("#turn-title"),document.querySelector("#turn-instruction"));
+guide(document.querySelector("#extra-game .extra-console"),document.querySelector("#extra-turn"),document.querySelector("#extra-instruction"));
+document.querySelectorAll('a[href$="#visit"],a[href="#visit"]').forEach(a=>a.addEventListener("click",()=>{if(a.hash==="#visit"){const details=document.querySelector(".cv-home-details");if(details)details.open=true;}}));
+function deepLink(){if(location.hash){const target=document.getElementById(location.hash.slice(1));const details=target?.closest("details");if(details){details.open=true;requestAnimationFrame(()=>target.scrollIntoView());}}}window.addEventListener("hashchange",deepLink);deepLink();
+})();

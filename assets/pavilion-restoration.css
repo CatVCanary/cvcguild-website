@@ -1,0 +1,81 @@
+/* CVC Dec 1 review: exact locked art; do not merge until visual and functional QA. */
+:root{--cv-ink:#251f1a;--cv-paper:#fbf5e7;--cv-red:#812b36;--cv-gold:#bc8a32}
+body{color:var(--cv-ink)}
+.cv-banner-trim{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2140/416;width:100%;background:transparent!important;margin:0;padding:0;border:0;box-shadow:none}
+.cv-banner-trim img{position:absolute!important;width:101.4953271%!important;max-width:none!important;height:auto!important;aspect-ratio:2172/724!important;left:-.74766355%!important;top:-35.09615385%!important;display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;object-fit:contain!important}
+.secondary .guild-masthead,.secondary .guild-masthead .guild-banner-link,.masthead .brand{background:transparent!important;box-shadow:none}
+.secondary .guild-masthead .guild-banner-link{padding:0!important;margin:.25rem auto .55rem}
+.secondary .guild-masthead nav a,.cv-links a{background:none;box-shadow:none;border:none;color:#59242c;text-decoration:underline;text-underline-offset:.2em;font:700 1.12rem/1.15 'Cormorant Unicase',Georgia,serif;min-height:44px;padding:.45rem .55rem}
+.secondary .guild-masthead nav a[aria-current="page"]{background:var(--cv-red);color:white}
+.cv-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:1536/1024;margin:0 auto;max-width:1500px;overflow:hidden;background:var(--cv-paper)}
+.cv-stage>.cv-art{position:absolute;inset:0;display:block;pointer-events:none;z-index:4}
+.cv-stage>.cv-art img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;border:0;padding:0;margin:0}
+.cv-opening{position:absolute;left:32%;right:32%;top:34%;bottom:13%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;padding:.25rem .5rem;overscroll-behavior:contain}
+.cv-opening h1,.cv-opening h2{font:700 clamp(1.65rem,3.25vw,3.3rem)/1.04 'Cormorant Unicase',Georgia,serif;color:var(--cv-red);margin:.25em 0}
+.cv-opening p{font:clamp(1.05rem,1.6vw,1.4rem)/1.35 'IM Fell English',Georgia,serif;margin:.25rem 0}
+.cv-opening .cv-action,.cv-action{display:inline-flex;min-height:48px;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:1px solid #6d262f;background:var(--cv-red);color:#fff8e9;padding:.4rem .8rem;font:700 1.15rem/1.15 'Cormorant Unicase',Georgia,serif;margin:.3rem 0}
+.cv-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.15rem .6rem;padding:.35rem .6rem;max-width:1180px;margin:0 auto;background:none}
+.cv-links a{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.cv-home-desktop{position:relative;max-width:1448px;margin:auto;background:var(--cv-paper)}
+.cv-home-desktop img{width:100%;height:auto;display:block;max-width:none}
+.cv-hotspots a{position:absolute;display:block;z-index:2;outline-offset:-3px;border-radius:4px}
+.cv-hotspots a:focus-visible{outline:4px solid #faf6df;box-shadow:inset 0 0 0 7px #782933}
+.cv-hotspots .cv-home{left:24.5%;top:24%;width:11%;height:12%}.cv-hotspots .cv-games{left:35.5%;top:24%;width:10.8%;height:12%}.cv-hotspots .cv-guild{left:46.2%;top:24%;width:10.1%;height:12%}.cv-hotspots .cv-visit{left:56.3%;top:24%;width:9.4%;height:12%}.cv-hotspots .cv-donate{left:66%;top:24%;width:10.1%;height:12%}.cv-hotspots .cv-explore{left:37%;top:60.7%;width:26%;height:7.5%}
+.cv-home-mobile{display:none}
+.cv-nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .5rem;width:100%;margin:.25rem 0}
+.cv-nav-grid a{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--cv-red);font:700 1.12rem/1.15 'Cormorant Unicase',Georgia,serif;text-decoration:underline;text-underline-offset:.2em}
+.cv-access{color:var(--cv-ink);max-width:72ch;margin:1rem auto;padding:.8rem 1rem;border-block:1px solid #ad8a56}
+.cv-access h2{color:var(--cv-red);font-family:'Cormorant Unicase',Georgia,serif}
+.cv-article{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;max-width:850px!important;padding:1.25rem clamp(1rem,4vw,3rem)!important;margin:1rem auto 3rem!important}
+.cv-article:before,.cv-article:after{display:none!important}
+.secondary .cv-article .guild-amenities{display:block}
+.secondary .cv-article .guild-amenities article{padding:.65rem 0;background:none;border:0;border-bottom:1px solid #aa8a55;box-shadow:none}
+.secondary .cv-article .guild-amenities article:before{display:none}
+.secondary .cv-article .hospitality-opening,.secondary .cv-article .hospitality-invitation{background:none;border:0;padding:0;text-align:left}
+.secondary .cv-article .hospitality-opening h2{max-width:none;margin:.5rem 0}
+.secondary .cv-article p,.secondary .cv-article li{font:1.125rem/1.6 'IM Fell English',Georgia,serif;color:var(--cv-ink)}
+.secondary .cv-article .hospitality-badge{background:none!important;border:0;border-left:4px solid var(--cv-red);padding:.6rem .85rem}
+.cv-article h2,.cv-article h3{font-family:'Cormorant Unicase',Georgia,serif;color:var(--cv-red)}
+.home .cv-home-details{width:min(100% - 2rem,900px);margin:1.1rem auto 2rem}
+.cv-home-details>summary{cursor:pointer;min-height:48px;font:700 1.4rem/1.3 'Cormorant Unicase',Georgia,serif;color:var(--cv-red);padding:.5rem 0}
+.home .cv-home-details .visit-letter,.home .cv-home-details .game-scene,.home .cv-home-details .real-guild,.home .cv-home-details .section-stage,.home .cv-home-details .folio,.home .cv-home-details .game-tile{background:none;border:0;box-shadow:none;transform:none;margin:1.2rem auto;padding:1rem 0}
+.home .cv-home-details .game-scene:before,.home .cv-home-details .folio:before{display:none}
+.home .cv-home-details .games-grid{grid-template-columns:1fr 1fr;gap:.5rem 1.5rem}
+.home .cv-home-details .game-tile{border-bottom:1px solid #b29a6f}
+.cv-play-stage{position:relative;aspect-ratio:1536/1024;width:100%;isolation:isolate;background:var(--cv-paper);overflow:hidden}
+.cv-play-stage picture{position:absolute;inset:0;display:block;z-index:3;pointer-events:none}
+.cv-play-stage picture img{width:100%;height:100%;object-fit:contain;display:block;margin:0;max-width:none}
+.cv-play-opening{position:absolute;z-index:2;left:31.5%;right:31.5%;top:31.5%;bottom:12%;display:grid;place-items:center;min-height:0;min-width:0;overflow:visible;padding:.2rem}
+.cv-play-opening>.board-frame,.cv-play-opening>.extra-board-frame{width:100%;min-width:0;max-width:var(--cv-board-width,100%);margin:0;padding:3px;border:0;background:transparent;box-shadow:none}
+.cv-play-opening>.board-frame #board{max-width:100%;width:100%}
+.cv-play-opening .extra-board-surface{width:100%;max-width:100%!important}
+.cv-play-opening .extra-board-frame canvas{width:100%;height:auto}
+.cv-game-controls{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.65rem 0}
+.cv-game-controls button{min-height:48px;font-size:1.15rem;padding:.45rem .7rem;background:none;border:1px solid var(--cv-red);color:var(--cv-red);cursor:pointer}
+.cv-play-stage.cv-expanded{aspect-ratio:auto;background:none;overflow:visible}
+.cv-play-stage.cv-expanded picture{display:none}
+.cv-play-stage.cv-expanded .cv-play-opening{position:relative;inset:auto;padding:0;display:block}
+.cv-play-stage.cv-expanded .cv-play-opening>.board-frame,.cv-play-stage.cv-expanded .cv-play-opening>.extra-board-frame{max-width:100%;width:100%;padding:8px;background:#efe4cb;border:1px solid #a47d45}
+.cv-tutor{margin:.75rem 0;padding:.6rem .75rem;border-left:3px solid var(--cv-red);font:1.125rem/1.4 'IM Fell English',Georgia,serif;color:var(--cv-ink);background:none}
+.cv-tutor strong{font-family:'Cormorant Unicase',Georgia,serif;color:var(--cv-red)}
+body.cv-game-house .masthead{background:var(--cv-paper)}
+body.cv-game-house .game-layout,body.cv-game-house .extra-layout{grid-template-columns:minmax(0,1fr)}
+body.cv-game-house .game-view{width:min(100% - 1rem,1320px)}
+body.cv-game-house .turn-instruction,body.cv-game-house #turn-instruction,body.cv-game-house #extra-instruction{font-size:1.18rem}
+body.cv-game-house .game-heading h1,body.cv-game-house h2{font-family:'Cormorant Unicase','IM Fell English',Georgia,serif}
+body.cv-game-house .game-aside{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.cv-stage-aria{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap}
+@media(max-width:720px),(max-aspect-ratio:3/4){
+.cv-stage,.cv-play-stage{aspect-ratio:941/1672;max-width:560px}
+.cv-opening{left:10%;right:10%;top:20%;bottom:30%;padding:.25rem .35rem}
+.cv-opening h1,.cv-opening h2{font-size:clamp(1.65rem,6vw,2.25rem)}
+.cv-opening p{font-size:1.125rem}
+.cv-home-desktop{display:none}
+.cv-home-mobile{display:block}
+.cv-links{gap:.15rem .4rem}.cv-links a{font-size:1.05rem}
+.cv-play-opening{left:10%;right:10%;top:19%;bottom:31%;padding:2px}
+.cv-play-stage.cv-expanded{max-width:none}
+.home .cv-home-details .games-grid{grid-template-columns:1fr}
+.cv-article{margin-top:.5rem!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
