@@ -100,14 +100,18 @@ const TableArt = (() => {
     c.strokeRect(x - fw + 3, y - fw + 3, size - 6, size - 6);
   }
 
+  // On phones, long boards retain their original route and indices but are drawn vertically.
+  const portrait = table => table.width > table.height && typeof matchMedia === "function" && matchMedia("(max-width:720px),(max-aspect-ratio:3/4)").matches;
   function grid(c, table, spec) {
     const { width, height, cells, kind } = table;
     const size = kind === "ludus" ? 48 : kind === "ur" ? 77 : 64;
     const pad = 22;
-    const layout = { width: size * width + 2 * pad, height: size * height + 2 * pad, positions: new Map() };
+    const tall = portrait(table);
+    const layout = { width: size * (tall ? height : width) + 2 * pad, height: size * (tall ? width : height) + 2 * pad, positions: new Map() };
     for (const point of cells) {
-      const x = pad + ((point % width) + .5) * size;
-      const y = pad + (Math.floor(point / width) + .5) * size;
+      const col = point % width, row = Math.floor(point / width);
+      const x = pad + (tall ? height - row - .5 : col + .5) * size;
+      const y = pad + (tall ? col + .5 : row + .5) * size;
       layout.positions.set(point, { x, y, size });
       inlay(c, { x, y, size }, point, kind);
       if (kind === "ur") {
@@ -135,7 +139,8 @@ const TableArt = (() => {
     }
     if (kind === "ludus") {
       c.strokeStyle = "#633723"; c.lineWidth = 4;
-      line(c, layout.width / 2, pad, layout.width / 2, layout.height - pad);
+      if (tall) line(c, pad, layout.height / 2, layout.width - pad, layout.height / 2);
+      else line(c, layout.width / 2, pad, layout.width / 2, layout.height - pad);
     }
     layout.token = size * .61;
     return layout;
@@ -233,7 +238,8 @@ const TableArt = (() => {
   function sizeOf(table) {
     if (["ur", "senet", "ludus"].includes(table.kind)) {
       const size = table.kind === "ludus" ? 48 : table.kind === "ur" ? 77 : 64;
-      return [size * table.width + 44, size * table.height + 44];
+      const tall = portrait(table);
+      return [size * (tall ? table.height : table.width) + 44, size * (tall ? table.width : table.height) + 44];
     }
     if (table.kind === "hounds") return [456, 489];
     if (table.kind === "yut") return [520, 520];
