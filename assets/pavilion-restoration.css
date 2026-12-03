@@ -121,3 +121,91 @@ body.cv-game-house .game-aside{grid-template-columns:repeat(auto-fit,minmax(min(
  .cv-play-stage.cv-expanded{border:0}
  .cv-play-stage.cv-expanded .cv-play-opening>.board-frame,.cv-play-stage.cv-expanded .cv-play-opening>.extra-board-frame{padding:0;border:0}
 }
+
+
+/* DEC 2 review derivative — visual vocabulary taken from the inspected locked
+   desktop master: alternating crimson/gold swags, black/ivory checks and ink.
+   No changes to master pixels, approved homepage, game rules or board mapping. */
+.secondary:not(.home){
+ background:#fffaf0;color:#241b16;
+}
+.secondary .guild-masthead{
+ border-bottom:5px solid #171411;
+ box-shadow:0 3px 0 #d7a72b;
+ padding-bottom:12px;
+}
+.secondary .guild-masthead::before{
+ content:"";display:block;height:clamp(24px,4.1vw,58px);margin:0 -8px 8px;
+ background:#fffaf0 url("../Q-LOCKED/frames/desktop-web.png") center calc(-14.8vw)/100% auto no-repeat;
+ pointer-events:none;
+}
+.secondary .guild-masthead nav{gap:5px}
+.secondary .guild-masthead nav a{
+ background:#201815;color:#fff9e9;border:1px solid #d4a12b;
+ box-shadow:inset 0 0 0 2px #201815,inset 0 0 0 3px #d4a12b;
+ text-decoration:none;padding:.55rem .75rem .8rem;
+ clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%);
+}
+.secondary .guild-masthead nav a[aria-current="page"]{
+ background:#a30f25;color:#fff9e9;box-shadow:inset 0 0 0 2px #a30f25,inset 0 0 0 3px #e6bd47;
+}
+.secondary .guild-masthead nav a:hover:not([aria-current="page"]),
+.secondary .guild-masthead nav a:focus-visible{background:#a30f25;color:#fff9e9;box-shadow:inset 0 0 0 3px #f6cf59}
+.secondary .subpage:not(.cv-article){
+ background:#fffaf0;max-width:1120px;box-shadow:none;border:0;
+ border-top:10px solid transparent;border-bottom:10px solid transparent;
+ border-image:repeating-conic-gradient(#171411 0% 25%,#fffaf0 0% 50%) 10 round;
+ padding:clamp(20px,4vw,55px) clamp(20px,6vw,84px);
+}
+.secondary .subpage:not(.cv-article)>h1{
+ color:#861526;letter-spacing:-.012em;margin-top:0;
+}
+.secondary .subpage:not(.cv-article)>h1::after{
+ content:"";display:block;margin:1.05rem 0 1.35rem;height:9px;width:min(100%,19rem);
+ background:linear-gradient(#b58a25,#b58a25) center/100% 1px no-repeat,
+ linear-gradient(45deg,transparent 25%,#171411 25% 75%,transparent 75%) center/9px 9px no-repeat;
+}
+.secondary .subpage h2:not(.hero h2):not(.darksection h2){
+ color:#861526;
+}
+.secondary .subpage h2:not(.hero h2):not(.darksection h2)::before{
+ content:"";display:inline-block;width:.24em;height:.24em;vertical-align:.17em;margin-right:.45em;
+ transform:rotate(45deg);background:#ad1125;outline:1px solid #d9a623;outline-offset:2px;
+}
+.secondary .subpage .cta,.secondary .cv-article .cta{
+ background:#9e1428;color:#fff9eb;border:3px double #e2b63d;box-shadow:0 1px 0 #241b16;
+}
+.secondary .subfoot{background:#211815;color:#fff8e7;border-top:4px double #d6a62a}
+.secondary .subfoot a{color:#f9d86f}
+@media(min-width:721px) and (min-aspect-ratio:3/4){
+ /* A shallow valance replaces the full-height game frame. Hosts are small,
+    separate crops of the original web rendition, not new character art. */
+ .cv-play-stage:not(.cv-expanded){
+  aspect-ratio:auto;background:#fffaf0;overflow:hidden;
+  border:1px solid #1d1711;border-bottom:5px double #bc8a26;
+ }
+ .cv-play-stage:not(.cv-expanded) picture{
+  position:relative;inset:auto;height:clamp(32px,4.5vw,64px);overflow:hidden;z-index:1;
+ }
+ .cv-play-stage:not(.cv-expanded) picture img{
+  position:absolute;left:0;top:0;width:100%;height:auto;transform:translateY(-22%);
+ }
+ .cv-play-stage:not(.cv-expanded)::before,.cv-play-stage:not(.cv-expanded)::after{
+  content:"";position:absolute;bottom:4px;width:7.2%;aspect-ratio:0.78;
+  background-image:url("../Q-LOCKED/frames/desktop-web.png");background-size:auto 175%;
+  background-repeat:no-repeat;pointer-events:none;z-index:1;
+ }
+ .cv-play-stage:not(.cv-expanded)::before{left:0;background-position:left bottom}
+ .cv-play-stage:not(.cv-expanded)::after{right:0;background-position:right bottom}
+ .cv-play-stage:not(.cv-expanded) .cv-play-opening{
+  position:relative;inset:auto;width:85%;margin:auto;
+  min-height:clamp(320px,65vh,690px);padding:12px 0;
+ }
+ .cv-play-stage.cv-hand-game:not(.cv-expanded) .cv-play-opening{min-height:180px}
+}
+@media(max-width:720px),(max-aspect-ratio:3/4){
+ .secondary .guild-masthead nav a{padding:.5rem .35rem .75rem}
+ .secondary .subpage:not(.cv-article){margin:15px 9px 50px;padding:24px 18px}
+ .cv-play-stage:not(.cv-expanded) picture{height:26px;background:#fffaf0}
+ .cv-play-stage:not(.cv-expanded) picture img{transform:translateY(-22%)}
+}
