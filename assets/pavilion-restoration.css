@@ -154,7 +154,7 @@ body.cv-game-house .game-aside{grid-template-columns:repeat(auto-fit,minmax(min(
 .secondary .subpage:not(.cv-article){
  background:#fffaf0;max-width:1120px;box-shadow:none;border:0;
  border-top:10px solid transparent;border-bottom:10px solid transparent;
- border-image:repeating-conic-gradient(#171411 0% 25%,#fffaf0 0% 50%) 10 round;
+ border-image:repeating-linear-gradient(90deg,#171411 0 10px,#fffaf0 10px 20px) 10 stretch;
  padding:clamp(20px,4vw,55px) clamp(20px,6vw,84px);
 }
 .secondary .subpage:not(.cv-article)>h1{
