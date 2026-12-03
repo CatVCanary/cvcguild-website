@@ -50,7 +50,7 @@ jobs:
                   const data=await page.evaluate(()=>({width:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getBoundingClientRect().width>0).map(i=>i.src)}));
                   assert.ok(data.width<=width+2,'Horizontal overflow: '+data.width);
                   assert.deepEqual(data.broken,[]);assert.deepEqual(errors,[]);
-                  if(route==='index.html'&&width<500){assert.ok(await page.locator('.cv-portrait-home').isVisible());assert.ok(await page.locator('.cv-portrait-welcome img').evaluate(i=>i.naturalWidth>0));}
+                  if(route==='index.html'&&width<500){assert.ok(await page.locator('.cv-portrait-home').isVisible());assert.equal(await page.locator('.cv-portrait-welcome img').count(),2);assert.ok(await page.locator('.cv-portrait-welcome img').evaluateAll(imgs=>imgs.every(i=>i.naturalWidth>0)));assert.ok(await page.locator('.cv-hero-action').isVisible());assert.ok(await page.locator('#mission').isVisible());assert.equal(await page.locator('.cv-primary a').count(),6);}
                   if(route==='hospitality.html'){
                     const src=await page.locator('.cv-stage .cv-art img').evaluate(i=>i.currentSrc);
                     assert.ok(src.endsWith('desktop-web.png'),'Wrong frame selected');
