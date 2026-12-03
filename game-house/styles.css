@@ -744,3 +744,7 @@ dialog a { color: var(--red); text-underline-offset: .14em; }
   .extra-tools { gap: .05rem .5rem; }
   .extra-tools .text-link { font-size: 1.125rem; }
 }
+
+/* Dec 3: remove outer white scan margins, retain original banner pixels. */
+.masthead .brand{position:relative;display:block;overflow:hidden;aspect-ratio:2140/416;isolation:isolate;}
+.masthead .brand .guild-banner{position:absolute!important;display:block!important;max-width:none!important;width:101.4953271%!important;height:auto!important;aspect-ratio:2172/724!important;left:-.74766355%!important;top:-35.09615385%!important;margin:0!important;padding:0!important;object-fit:contain!important;}
