@@ -46,6 +46,7 @@ jobs:
                   errors.length=0;
                   const response=await page.goto(base+route,{waitUntil:'load'});assert.equal(response.status(),200);
                   await page.evaluate(()=>document.fonts.ready);
+                  await page.locator('main img').evaluateAll(imgs=>Promise.all(imgs.map(async i=>{i.loading='eager';try{await i.decode()}catch{}})));
                   await page.screenshot({path:'/tmp/cvc-review/'+width+'-'+route.replaceAll('/','-')+'.png',fullPage:true});
                   const data=await page.evaluate(()=>({width:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getBoundingClientRect().width>0).map(i=>i.src)}));
                   assert.ok(data.width<=width+2,'Horizontal overflow: '+data.width);

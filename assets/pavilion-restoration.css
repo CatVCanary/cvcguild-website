@@ -345,3 +345,24 @@ body.cv-game-house .game-aside{grid-template-columns:repeat(auto-fit,minmax(min(
  .cv-story-copy h1{font-size:clamp(2rem,8vw,2.7rem)}
  .home .cv-editorial-content .cv-visual{max-width:100%}
 }
+
+/* Illustrated marginalia and actual board diagrams, separate from the original
+   masters. Photographs document the real pavilion; drawings teach or animate it. */
+.cv-engraving{float:right;width:min(39%,340px);margin:0 0 14px 22px;position:relative}
+.cv-engraving img{display:block;width:100%;height:auto;border:0!important;box-shadow:none!important;background:none!important}
+.home .cv-editorial-content .cv-engraving{margin-top:-10px}
+.home .cv-editorial-content .games-grid{clear:both}
+.home .cv-editorial-content .cv-board-plate,.cv-board-plate{display:block;width:100%;height:auto;max-width:100%;border:2px solid #9c7933;box-shadow:0 2px 0 #201b1830;margin:8px 0 10px}
+.cv-board-study{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 18px;padding:10px;background:var(--cv-weave),var(--cv-cloth-ink);border:4px double #d2aa4b}
+.cv-board-study .cv-board-plate{align-self:center;margin:0;border:1px solid #dbaf4e}
+.cv-board-study-single{float:right;width:min(34%,300px);margin:4px 0 18px 22px;padding:8px;background:var(--cv-weave),var(--cv-cloth-ink);border:3px double #cda94b}
+.cv-board-study-single .cv-board-plate{margin:0;border:0}
+.cv-board-study-single figcaption{font:italic .9rem/1.4 'IM Fell English',Georgia,serif;color:#fffdf6;margin-top:5px}
+.secondary .hospitality-invitation .cv-engraving{float:none;width:min(100%,280px);margin:12px auto;background:#fffdf6;padding:6px 10px;border:3px double #cda94b}
+@media(max-width:720px),(max-aspect-ratio:3/4){
+ .cv-engraving{float:none;width:min(100%,235px);margin:4px auto 12px}
+ .home .cv-editorial-content .cv-engraving{margin-top:0}
+ .cv-board-study{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px}
+ .cv-board-study .cv-board-plate{max-width:280px;justify-self:center}
+ .cv-board-study-single{float:none;width:min(100%,240px);margin:12px auto}
+}
