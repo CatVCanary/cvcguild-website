@@ -65,6 +65,13 @@ jobs:
                     assert.equal(await more.getAttribute('open'),null);
                     if(width<500){const box=await nav.boundingBox();assert.ok(box.height<160,'Interior navigation occupies too much height: '+box.height)}
                   }
+                  if(['index.html','about.html','programs.html','hospitality.html','support.html','land.html','contact.html','photographs.html','codex.html','stories.html'].includes(route)){
+                    const figures=page.locator('main .cv-visual');
+                    assert.ok(await figures.count()>0,'Missing integrated Guild images');
+                    await figures.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(async i=>{i.loading='eager';await i.decode();})));
+                    assert.ok(await figures.locator('img').evaluateAll(imgs=>imgs.every(i=>i.naturalWidth>0)));
+                    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=width+2);
+                  }
                   if(route==='hospitality.html'){
                     const src=await page.locator('.cv-stage .cv-art img').evaluate(i=>i.currentSrc);
                     assert.ok(src.endsWith('desktop-web.png'),'Wrong frame selected');
