@@ -209,3 +209,56 @@ body.cv-game-house .game-aside{grid-template-columns:repeat(auto-fit,minmax(min(
  .cv-play-stage:not(.cv-expanded) picture{height:26px;background:#fffaf0}
  .cv-play-stage:not(.cv-expanded) picture img{transform:translateY(-22%)}
 }
+
+/* Dec 4 review derivative: inspected Dec 3 screenshots showed the giant hospitality
+   aperture, mismatched interior navigation and excessive vertical chrome.
+   Use the exact existing banner and poster artwork; no new master or game changes. */
+.secondary .cv-shared-mast{padding:0 0 9px!important;margin:0;border-bottom:3px double #c99736;box-shadow:none;background:#fffdf6!important}
+.secondary .cv-shared-mast::before{display:none}
+.cv-shared-brand{display:grid;grid-template-columns:1fr minmax(0,3fr) 1fr;align-items:center;background:#8e142b;border-bottom:2px solid #201b18;overflow:hidden;padding:8px 0}
+.secondary .cv-shared-brand .guild-banner-link{width:100%;max-width:620px;margin:0 auto!important;padding:0!important}
+.cv-shared-wing{height:100%;min-height:36px;background:url("../assets/theatre-poster.webp") no-repeat;background-size:482.6667% auto}
+.cv-shared-left{background-position:left 9%}.cv-shared-right{background-position:right 9%}
+.secondary .cv-shared-nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:5px!important;max-width:1100px;margin:7px auto 0!important;padding:0 12px!important}
+.secondary .cv-shared-nav>a,.secondary .cv-more summary{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 4px 9px!important;color:#fffdf6;background:#201b18;border:1px solid #c99736;box-shadow:none;clip-path:none;font:700 clamp(.95rem,1.5vw,1.2rem)/1.15 'Cormorant Unicase',Georgia,serif;text-decoration:none;overflow-wrap:normal;cursor:pointer}
+.secondary .cv-shared-nav>a[aria-current="page"]{background:#8e142b;color:#fffdf6}
+.secondary .cv-shared-nav>a:focus-visible,.secondary .cv-more summary:focus-visible,.secondary .cv-more-links a:focus-visible{outline:3px solid #8e142b;outline-offset:2px}
+.cv-more{min-width:0;position:relative}
+.cv-more summary{list-style:none;gap:.25rem}.cv-more summary::-webkit-details-marker{display:none}.cv-more summary::after{content:" ▾";font-size:.8em}.cv-more[open] summary::after{content:" ▴"}
+.cv-more-current{font-size:.8em}
+.secondary .cv-more-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:7px;background:#fffdf6;border:1px solid #c99736}
+.secondary .cv-more-links a{min-height:44px;padding:6px 9px;background:transparent;color:#8e142b;clip-path:none;box-shadow:none;border:0;text-decoration:underline;font-size:1rem}
+.secondary .cv-more-links a[aria-current="page"]{background:#8e142b;color:#fffdf6}
+.secondary .cv-shared-nav:has(.cv-more[open]){grid-template-columns:repeat(6,minmax(0,1fr))}
+.secondary .cv-more[open]{grid-column:1/-1}
+.secondary:not(.home){background:#fffdf6}
+.secondary .subpage:not(.cv-article){border-image:none;border:0;background:#fffdf6;padding:clamp(18px,3vw,42px) clamp(16px,4vw,48px);margin:0 auto 2rem;max-width:1180px}
+.secondary .subpage:not(.cv-article)>h1::after{height:3px;background:#c99736;width:5rem;margin:.65rem 0 1rem}
+.secondary .subpage h2:not(.hero h2):not(.darksection h2)::before{display:none}
+.secondary .subpage>h1,.secondary .subpage>h2{font-family:'Cormorant Unicase',Georgia,serif}
+.secondary .cv-compact-stage{width:min(100% - 28px,1120px);max-width:none;aspect-ratio:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:24px;padding:20px 0 18px;margin:0 auto;background:transparent;border:0;border-bottom:1px solid #c99736;overflow:visible}
+.secondary .cv-compact-stage>.cv-art{position:relative;inset:auto;aspect-ratio:1536/550;overflow:hidden;z-index:auto;order:2;background:transparent}
+.secondary .cv-compact-stage>.cv-art img{position:absolute;bottom:0;left:0;width:100%;height:auto;max-width:none;object-fit:contain}
+.secondary .cv-compact-stage .cv-opening{position:relative;inset:auto;display:block;text-align:left;padding:0;overflow:visible;order:1;grid-column:1;grid-row:1}
+.secondary .cv-compact-stage>.cv-art{grid-column:2;grid-row:1}
+.secondary .cv-compact-stage .cv-opening h1{font-size:clamp(2rem,3vw,3.1rem);margin:.2rem 0 .45rem;color:#8e142b}
+.secondary .cv-compact-stage .cv-opening p{font:1.15rem/1.45 'IM Fell English',Georgia,serif}
+.secondary .cv-compact-stage .cv-opening .cv-stage-kicker{font:700 .78rem/1.2 'Cormorant Unicase',Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
+.secondary .cv-compact-stage .cv-action{margin:.7rem 0 0}
+.secondary .cv-article{max-width:1000px!important;margin:0 auto 3rem!important;padding:1.3rem clamp(16px,4vw,40px)!important}
+.secondary .cv-article .guild-amenities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 30px}
+.secondary .cv-article .guild-amenities article{border-bottom:1px solid #d7c8aa}
+@media(max-width:720px),(max-aspect-ratio:3/4){
+ .cv-shared-brand{grid-template-columns:1fr minmax(0,8fr) 1fr;padding:6px 0}
+ .secondary .cv-shared-brand .guild-banner-link{max-width:330px}
+ .secondary .cv-shared-nav,.secondary .cv-shared-nav:has(.cv-more[open]){grid-template-columns:repeat(3,minmax(0,1fr));padding:0 8px!important;gap:4px!important}
+ .secondary .cv-more{grid-column:1/-1}
+ .secondary .cv-more summary{background:transparent;color:#8e142b;border:0;border-bottom:1px solid #c99736;min-height:44px;padding:4px!important}
+ .secondary .cv-more-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .secondary .cv-compact-stage{width:calc(100% - 28px);display:flex;flex-direction:column;gap:8px;padding:12px 0;align-items:stretch}
+ .secondary .cv-compact-stage .cv-opening{text-align:left}
+ .secondary .cv-compact-stage .cv-opening h1{font-size:clamp(1.8rem,7vw,2.5rem)}
+ .secondary .cv-compact-stage>.cv-art{width:65%;max-width:250px;margin:0 auto;aspect-ratio:1536/550}
+ .secondary .cv-article .guild-amenities{grid-template-columns:1fr;gap:6px}
+ .secondary .subpage:not(.cv-article){padding:16px 16px 24px;margin:0 auto 1rem}
+}

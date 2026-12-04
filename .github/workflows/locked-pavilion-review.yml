@@ -51,6 +51,20 @@ jobs:
                   assert.ok(data.width<=width+2,'Horizontal overflow: '+data.width);
                   assert.deepEqual(data.broken,[]);assert.deepEqual(errors,[]);
                   if(route==='index.html'&&width<500){assert.ok(await page.locator('.cv-portrait-home').isVisible());assert.equal(await page.locator('.cv-portrait-welcome img').count(),2);assert.ok(await page.locator('.cv-portrait-welcome img').evaluateAll(imgs=>imgs.every(i=>i.naturalWidth>0)));assert.ok(await page.locator('.cv-hero-action').isVisible());assert.ok(await page.locator('#mission').isVisible());assert.equal(await page.locator('.cv-primary a').count(),6);}
+                  if(route!=='index.html'&&route!=='game-house/'){
+                    const nav=page.locator('.cv-shared-nav');
+                    assert.equal(await nav.count(),1);
+                    assert.equal(await nav.locator('> a').count(),6);
+                    const more=nav.locator('details');
+                    assert.equal(await more.locator('a').count(),5);
+                    await more.locator('summary').focus();
+                    await page.keyboard.press('Enter');
+                    assert.ok(await more.getAttribute('open')!==null);
+                    assert.ok(await more.locator('a').first().isVisible());
+                    await page.keyboard.press('Enter');
+                    assert.equal(await more.getAttribute('open'),null);
+                    if(width<500){const box=await nav.boundingBox();assert.ok(box.height<160,'Interior navigation occupies too much height: '+box.height)}
+                  }
                   if(route==='hospitality.html'){
                     const src=await page.locator('.cv-stage .cv-art img').evaluate(i=>i.currentSrc);
                     assert.ok(src.endsWith('desktop-web.png'),'Wrong frame selected');
